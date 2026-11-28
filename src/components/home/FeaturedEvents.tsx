@@ -7,10 +7,9 @@ import { ScrollStage } from "@/components/ui/ScrollStage";
 import { getUpcomingEvents } from "@/data/events";
 
 export function FeaturedEvents() {
-  // Exclude the very next upcoming session (already featured with live countdown in HeroSection)
-  const remainingUpcoming = getUpcomingEvents().slice(1, 3);
+  const upcomingEvents = getUpcomingEvents();
 
-  if (remainingUpcoming.length === 0) return null;
+  if (upcomingEvents.length === 0) return null;
 
   return (
     <section
@@ -53,9 +52,9 @@ export function FeaturedEvents() {
             </Link>
           </div>
 
-          {/* Vibrant 2-Column Side-by-Side M3 Event Poster Grid (Zero Duplicate Hero Session) */}
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {remainingUpcoming.map((event) => (
+          {/* 3-Column M3 Event Poster Grid — All 3 Upcoming Sessions */}
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {upcomingEvents.map((event) => (
               <article
                 key={event.slug}
                 className="gdg-card-bevel group relative flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-ink/30 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.28)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
@@ -63,14 +62,14 @@ export function FeaturedEvents() {
                 <div className="overflow-hidden border-b border-hairline">
                   <EventPoster
                     event={event}
-                    size="hero"
-                    className="h-[192px] min-h-0 sm:h-[224px]"
+                    size="card"
+                    className="h-[192px] min-h-0"
                   />
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-                  <div>
-                    <h3 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <div className="mb-5">
+                    <h3 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-[1.35rem]">
                       <Link
                         href={`/events/${event.slug}`}
                         className="rounded transition-colors group-hover:text-gdg-blue-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
@@ -79,17 +78,17 @@ export function FeaturedEvents() {
                       </Link>
                     </h3>
 
-                    <p className="mt-2 line-clamp-1 text-sm leading-relaxed text-ink-muted sm:text-[15px]">
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">
                       {event.tagline}
                     </p>
                   </div>
 
-                  <div className="mt-5 flex flex-col gap-3 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-ink-muted">
+                  <div className="mt-auto flex flex-col gap-3 border-t border-hairline pt-4">
+                    <dl className="flex flex-col gap-1.5 font-mono text-xs text-ink-muted">
                       <div className="flex items-center gap-1.5">
                         <dt className="sr-only">Time</dt>
                         <Clock
-                          className="h-3.5 w-3.5 text-gdg-green"
+                          className="h-3.5 w-3.5 shrink-0 text-gdg-green"
                           aria-hidden="true"
                         />
                         <dd className="tabular-nums">{event.timeDisplay}</dd>
@@ -97,10 +96,10 @@ export function FeaturedEvents() {
                       <div className="flex items-center gap-1.5">
                         <dt className="sr-only">Venue</dt>
                         <MapPin
-                          className="h-3.5 w-3.5 text-gdg-red"
+                          className="h-3.5 w-3.5 shrink-0 text-gdg-red"
                           aria-hidden="true"
                         />
-                        <dd>
+                        <dd className="truncate">
                           {event.venue} &middot; {event.mode}
                         </dd>
                       </div>
