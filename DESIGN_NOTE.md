@@ -1,19 +1,36 @@
 # Design Note — GDG on Campus RV College of Engineering
 
-## 1. Visual Direction: Swiss Editorial Grid × Material 3 Expressive
-**GDG on Campus RVCE** pairs a disciplined **Swiss Editorial Grid** (warm studio paper `#FAF9F6`, deep carbon-slate `#0C0F14`, `1px` architectural hairlines, and oversized `Plus Jakarta Sans` typography) with vibrant **Material 3 Expressive** color blocking. Saturated Google silhouettes—arches, four-leaf clovers, stadium pills, and scalloped badges—anchor an unmistakable campus engineering identity without card bloat or sterile template patterns.
+## 1. Visual Direction & Theme System
+The site pairs an editorial grid with Material 3 Expressive color surfaces instead of defaulting to a dark SaaS template. First-time visitors land on a warm paper Light theme (`#F6F4EE`) with deep ink text (`#151513`) and hairline borders, with a full Dark mode (`#101113`) one click away in the top navbar.
 
-Every label and interaction obeys the **Zero Fake UI** rule: no hardcoded Lighthouse scores, no fake `curl` responses, and no corporate jargon. All `JetBrains Mono` typography (`tabular-nums`) is reserved for authentic campus schedules, countdowns, keyboard shortcuts, and real lab prerequisites.
+The circular Light ↔ Dark switch uses the native `document.startViewTransition` API to expand the new theme radially from the button's coordinates, while falling back cleanly when `prefers-reduced-motion` is enabled.
 
-## 2. Async Motion Engine & Tactile Chrome
-Motion is standardized on `motion/react` wrapped in `<LazyMotion features={() => import("@/lib/motion-features").then((res) => res.default)} strict>` (`domMax`) and `<MotionConfig reducedMotion="user">`, importing `* as m from "motion/react-m"` to keep the initial client bundle lean:
-- **Circular View-Transition Theme Reveal:** Clicking `ThemeToggle` triggers `document.startViewTransition()` with a `450ms` circular `clip-path` expansion centered on the button, paired with `useSyncExternalStore` + `MutationObserver` icon sync so Sun/Moon states never lag or mismatch during SSR hydration.
-- **Spring Chrome & Scroll Progress:** `Navbar` features a spring `<m.span layoutId="nav-indicator" />`, hydration-safe `⌘K` / `Ctrl K` fuzzy command navigation, and a compositor-only 2px four-color CSS Scroll-Driven progress hairline (`@supports (animation-timeline: view())`).
+## 2. Typography
+Three Google Fonts divide roles clearly across the interface:
+- **`Bricolage Grotesque`** for display headlines and section titles so campus posters and hero headings carry strong visual presence.
+- **`Plus Jakarta Sans`** for body copy, event descriptions, and bios.
+- **`JetBrains Mono`** (`tabular-nums`) strictly for dates, venues, keyboard shortcuts, CLI lab commands, and the live countdown.
 
-## 3. Route Craft & Zero-Backend Student Utilities
-- **Home (`/`):** Combines an oversized editorial hero, a mechanical split-flap `CountdownTimer` (`<AnimatePresence mode="popLayout">`, `CLS = 0`), a 4-color M3 Track Stage featuring pointer-reactive inline SVG `DomainArtwork` illustrations (`linux`, `cloud`, `ai`, `web`, `android`, `devfest`), a working interactive chapter mini-terminal (`next`, `events`, `tracks`, `team`, `theme`, `help`), an asymmetric upcoming showcase, and an interactive *DevFest Campus Warmup* Contact Sheet with `layoutId`-morphed lightbox previews.
-- **Events (`/events`, `/events/[slug]`):** Shared-element FLIP morphing (`<LayoutGroup>` + `layout="position"`) rearranges **Posters ↔ Schedule** live alongside URL-synced filters and keyboard shortcuts (`/`, `G`, `L`, `0`–`4`). Detail pages pair full-bleed posters, prominent desktop and mobile-sticky Register CTAs, client-side RFC 5545 `.ics` calendar export, spring-animated expandable agendas, and speaker deep links to `/team?member=<slug>`.
-- **Team (`/team`):** Modularized into `TeamFilters` (`layoutId` pills), `TeamCard`, `BuilderPortrait` (10 original self-contained SVG developer personas inside `72px` morphing M3 masks), and a responsive `MemberSheet`—a right-hand desktop drawer and draggable swipe-to-dismiss mobile bottom sheet.
+## 3. Home Hero Balance
+The Home Hero uses a 2-column desktop layout aligned with the navbar container (`max-w-[1440px]`) so the fanned 3D interactive Track Deck serves as the single bold color focal point on the right. The left column stays calm and readable: headline, short intro, `Explore Events` and `Quick Search ⌘K` actions, an inline Next Session strip (`Linux & Systems Night` + static `tabular-nums` countdown chips), and a single metadata line linking to `/team`.
 
-## 4. Accessibility & Brand Compliance
-Dual Light/Dark themes meet WCAG AA contrast via `--gdg-blue-ink` (`#1765CC` Light / `#669DF6` Dark), scrim-backed poster badges, and strict `#111827` dark ink on Google Yellow. Unstretched `<GdgLogo />` clear space, `#4285F4` focus rings, reduced-motion fallbacks, open-source credits, the independent chapter footer disclaimer, and zero analytics, RSVP counts, or real student PII remain enforced across all four permitted routes.
+## 4. Google Brand Colors & Visual Split
+The four Google brand colors—Blue (`#1A73E8`), Green (`#188038`), Red (`#D93025`), and Yellow (`#F9AB00`)—are used functionally to code the chapter's four tracks (`Web`, `AI / ML`, `Cloud`, and `Android`), lanyard passes, and upcoming event cards rather than as decorative gradients.
+
+To keep the visual hierarchy clear between upcoming and past sessions:
+- **Upcoming Events & Team (`/events`, `/team`):** Use flat-geometric M3 mascot illustrations (`EventArtwork` for `Tux-Bot`, `Agent-Bot`, `Edge-Bot`, and `MascotBot` on `/team` passes) with 60fps cursor eye-tracking, idle blink, and click-to-jump spring motion.
+- **Past Recaps (`/`, `/events`, `/events/[slug]`):** Use real campus workshop photography (credited via Unsplash) paired with CSS scroll-driven parallax.
+
+## 5. Desktop vs. Mobile Interaction Patterns
+Interactions adapt to the input device rather than forcing hover effects onto touchscreens:
+- **Desktop (`lg` and up):** Hanging SVG-wire 3D-flip lanyard passes on `/team`, cursor-tracking cubic-Bézier `BendingIndicator` wave rail on the Hero Track Deck, `ElasticDivider` hairlines, `MagneticButton` CTAs, `⌘K` Command Palette, and Lenis smooth scroll.
+- **Mobile (`< lg`):** Floating frosted-glass bottom navigation dock, horizontally swipeable Track Deck and 3D-flip Team carousels, and a sticky Register bar on Event Detail pages.
+
+## 6. Event Utilities & Motion Architecture
+Motion runs on `motion/react` wrapped in async `<LazyMotion strict>` (`domMax`) and `<MotionConfig reducedMotion="user">`, animating only GPU-composited properties (`transform`, `opacity`, and view-transition `clip-path`).
+
+- **`/events`:** Shared-element FLIP morphing (`Posters ↔ Schedule`), URL-synced filters (`?track=&status=&view=`), and keyboard shortcuts (`/`, `G`, `L`, `0`–`4`).
+- **`/events/[slug]`:** Client-side Lab Prep Checklist with live progress tracking, expandable agenda with 1-click copyable CLI snippets, working RFC 5545 `.ics` calendar export, and deep-linked speaker chips to `/team?member=<slug>`.
+
+## 7. Accessibility & Guardrails
+Both themes meet WCAG AA contrast across all text and controls, including dark `#111827` ink on Google Yellow surfaces and visible `#4285F4` focus rings. The GDG bracket logo keeps clean clear space, the footer carries the required independent student chapter disclaimer, and the codebase contains zero backend endpoints, zero analytics or tracking, zero RSVP/attendee counts, zero comments or chat widgets, and 100% synthetic student data.
