@@ -115,7 +115,7 @@ export function HeroSection() {
             <Link
               href={`/events/${nextEvent.slug}`}
               onPointerMove={handleSpotlightMove}
-              className="gdg-card-bevel gdg-spotlight group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-[#151513] p-5 text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-ink/30 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.32)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] lg:col-span-5 lg:h-[305px]"
+              className="gdg-card-bevel gdg-spotlight group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-[#151513] p-5 text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-ink/30 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] lg:col-span-5 lg:h-[305px]"
             >
               <Image
                 src="/images/campus/hero-workshop.jpg"
@@ -207,7 +207,7 @@ export function HeroSection() {
                   06
                 </p>
                 <p className="mt-1 font-mono text-xs text-[#F6F4EE]/70">
-                  Core &amp; JCT Organizers
+                  Core Team Organizers
                 </p>
               </div>
             </div>

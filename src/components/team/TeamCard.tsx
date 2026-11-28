@@ -17,11 +17,8 @@ import {
   RotateCcw,
   RotateCw,
 } from "lucide-react";
-import {
-  getInitials,
-  getMemberCredential,
-  TrackGlyph,
-} from "@/components/team/BuilderPortrait";
+import { getMemberCredential } from "@/components/team/BuilderPortrait";
+import { MascotBot } from "@/components/team/MascotBot";
 import { getEventsBySpeaker } from "@/data/events";
 import type { TeamMember } from "@/data/team";
 import { type AccentColor } from "@/lib/accents";
@@ -64,6 +61,29 @@ const ACCENT_CLIP_PIN: Record<AccentColor, string> = {
   yellow: "bg-[#FBBC04] dark:bg-[#FDD663]",
 };
 
+/** Deterministic pass barcode strip for the bottom edge of each RVCE Chapter Pass */
+function PassBarcode({ seed }: { seed: number }) {
+  const widths = [1.5, 3, 1, 2, 1, 3.5, 1.5, 1, 2.5, 1.5, 3, 1, 2, 1.5];
+  let x = 0;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 64 12"
+      className="h-3 w-16 text-ink/35"
+      fill="currentColor"
+    >
+      {widths.map((_w, idx) => {
+        const barW = widths[(idx + seed) % widths.length];
+        const rectX = x;
+        x += barW + 1.8;
+        return (
+          <rect key={idx} x={rectX} y={0} width={barW} height={12} rx={0.4} />
+        );
+      })}
+    </svg>
+  );
+}
+
 export function TeamCard({
   member,
   variant,
@@ -75,8 +95,9 @@ export function TeamCard({
 }: TeamCardProps) {
   const [hovered, setHovered] = useState(false);
   const credential = getMemberCredential(member.portraitMotif);
-  const initials = getInitials(member.name);
-  const sessionsLed = getEventsBySpeaker(member.name).slice(0, 2);
+  const barcodeSeed = Number(credential.passNumber) || 1;
+  const sessionsLed = getEventsBySpeaker(member.name);
+  const primarySession = sessionsLed[0];
 
   const handleFlip = () => {
     onToggleFlip(member.slug);
@@ -108,10 +129,10 @@ export function TeamCard({
 
   const cardSizeClass =
     mode === "carousel"
-      ? "h-[348px] w-[78vw] max-w-[295px] shrink-0 snap-center"
+      ? "h-[380px] w-[78vw] max-w-[295px] shrink-0 snap-center"
       : variant === "leadership"
-      ? "mx-auto h-[348px] w-full max-w-[336px]"
-      : "h-[348px] w-full";
+      ? "mx-auto h-[380px] w-full max-w-[336px]"
+      : "h-[380px] w-full";
 
   const hangingRotate = isFlipped
     ? 0
@@ -137,8 +158,8 @@ export function TeamCard({
         aria-pressed={isFlipped}
         aria-label={
           isFlipped
-            ? `${member.name}, ${member.role}. Back of badge showing bio, sessions, and links. Activate to flip back.`
-            : `${member.name}, ${member.role}. Pass ${credential.passLabel}. Activate to flip badge for bio, sessions, and links.`
+            ? `${member.name}, ${member.role}. Back of badge showing bio, campus focus, sessions, and links. Activate to flip back.`
+            : `${member.name}, ${member.role}. Pass ${credential.passLabel}. Activate to flip badge for bio, campus focus, sessions, and links.`
         }
         onClick={handleFlip}
         onKeyDown={handleKeyDown}
@@ -151,7 +172,7 @@ export function TeamCard({
         }}
         className="gdg-card-3d relative h-full w-full cursor-pointer select-none rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4285F4]"
       >
-        {/* FRONT OF RVCE CHAPTER PASS — Clean & Airy */}
+        {/* FRONT OF RVCE CHAPTER PASS — Track Label, Pass Code + 56px Interactive MascotBot, Identity, 1-line Ask me about, Barcode + Flip */}
         <div
           aria-hidden={isFlipped}
           onPointerMove={handleCardPointerMove}
@@ -184,7 +205,7 @@ export function TeamCard({
               aria-hidden="true"
               className="mb-3 h-2 w-11 rounded-md border border-hairline bg-canvas"
             />
-            <div className="flex w-full items-center justify-between gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]">
+            <div className="flex w-full items-center justify-between gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em]">
               <span className={ACCENT_INK[member.accentColor]}>
                 {member.vertical}
               </span>
@@ -192,8 +213,8 @@ export function TeamCard({
             </div>
           </div>
 
-          {/* Center Oversized Pass Code Block */}
-          <div className="border-y border-hairline bg-canvas/70 px-5 py-5">
+          {/* Center Pass Code + Interactive 56px Flat M3 MascotBot */}
+          <div className="relative z-20 border-y border-hairline bg-canvas/70 px-5 py-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
@@ -210,36 +231,47 @@ export function TeamCard({
                 </p>
               </div>
 
-              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border border-hairline bg-surface">
-                <TrackGlyph
-                  motif={member.portraitMotif}
-                  className={`h-4 w-4 ${ACCENT_INK[member.accentColor]}`}
-                />
-                <span className="mt-0.5 font-mono text-[9px] font-bold tracking-wider text-ink-muted">
-                  {initials}
-                </span>
-              </div>
+              <MascotBot
+                name={member.name}
+                mask={member.portraitMask}
+                accentColor={member.accentColor}
+                seed={barcodeSeed}
+                tabIndex={isFlipped ? -1 : 0}
+                className="h-14 w-14"
+              />
             </div>
           </div>
 
-          {/* Airy Identity Block (Name + Role ONLY) */}
-          <div className="flex flex-1 flex-col justify-center px-5 py-4">
-            <h3 className="truncate text-xl font-extrabold tracking-tight text-ink">
-              {member.name}
-            </h3>
-            <p className="mt-1 truncate font-mono text-xs text-ink-muted">
-              {member.role}
+          {/* Clean Identity Block (Name + Role + Bottom-Pinned 1-Line Ask me about) */}
+          <div className="flex flex-1 flex-col px-5 py-4">
+            <div className="my-auto">
+              <h3 className="truncate text-xl font-extrabold tracking-tight text-ink">
+                {member.name}
+              </h3>
+              <p className="mt-1 truncate font-mono text-xs text-ink-muted">
+                {member.role}
+              </p>
+            </div>
+
+            <p className="mt-auto line-clamp-1 border-t border-hairline/70 pt-2.5 text-xs leading-snug text-ink-muted">
+              <span className="font-mono text-[11px] font-semibold text-ink">
+                Ask me about:
+              </span>{" "}
+              {member.askMeAbout}
             </p>
           </div>
 
-          {/* Single Crisp Bottom Line */}
-          <div className="flex items-center justify-between border-t border-hairline bg-canvas/55 px-5 py-2.5 font-mono text-[11px] font-semibold text-gdg-blue-ink">
-            <span>Flip for bio &amp; links</span>
-            <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {/* Minimalist Pass Barcode & Flip Cue */}
+          <div className="flex items-center justify-between border-t border-hairline bg-canvas/55 px-5 py-2.5 font-mono text-[11px] font-semibold text-ink-muted">
+            <PassBarcode seed={barcodeSeed} />
+            <span className="inline-flex shrink-0 items-center gap-1 text-gdg-blue-ink">
+              <span>{mode === "carousel" ? "Tap to flip" : "Flip"}</span>
+              <RotateCw className="h-3 w-3" aria-hidden="true" />
+            </span>
           </div>
         </div>
 
-        {/* BACK OF LANYARD BADGE (Bio, 3 Stack Tags, Session Link(s) & Socials) */}
+        {/* BACK OF LANYARD BADGE — Complete Profile (2-Line Bio, Campus Focus, 3 Stack Tags, Direct Session Link & Socials) */}
         <div
           aria-hidden={!isFlipped}
           onPointerMove={handleCardPointerMove}
@@ -256,7 +288,7 @@ export function TeamCard({
             className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] ${ACCENT_TOP_BAR[member.accentColor]}`}
           />
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {/* Back Header */}
             <div className="flex items-start justify-between gap-2 pt-0.5">
               <div className="min-w-0 flex-1">
@@ -281,51 +313,53 @@ export function TeamCard({
               </button>
             </div>
 
-            {/* Concise 1-Sentence Bio */}
-            <p className="line-clamp-3 text-xs leading-relaxed text-ink-muted text-pretty">
+            {/* 2-Line Bio */}
+            <p className="line-clamp-2 text-xs leading-relaxed text-ink-muted text-pretty">
               {member.bio}
             </p>
 
-            {/* 3 Stack Tags */}
-            <div className="flex flex-wrap gap-1.5">
+            {/* Campus Focus */}
+            <div className="rounded-lg border border-hairline bg-canvas/75 px-3 py-2">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                Campus Focus
+              </p>
+              <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-ink">
+                {member.campusFocus}
+              </p>
+            </div>
+
+            {/* 3 Compact Stack Tags (Single Clean Row, Zero Clipping) */}
+            <div className="flex flex-nowrap items-center gap-1.5 overflow-hidden pt-0.5">
               {member.techStack.slice(0, 3).map((chip) => (
                 <span
                   key={chip}
-                  className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[10.5px] font-medium text-ink"
+                  className="truncate rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[10px] font-medium text-ink"
                 >
                   {chip}
                 </span>
               ))}
             </div>
 
-            {/* Direct Link(s) to Session(s) on /events */}
-            {sessionsLed.length > 0 && (
-              <div className="space-y-1.5 pt-0.5">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-                  Sessions Led
-                </p>
-                {sessionsLed.map((ev) => (
-                  <Link
-                    key={ev.slug}
-                    href={`/events/${ev.slug}`}
-                    tabIndex={isFlipped ? 0 : -1}
-                    onClick={handleLinkClick}
-                    className="group flex items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas/80 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-gdg-blue/50 hover:text-gdg-blue-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
-                  >
-                    <span className="inline-flex min-w-0 items-center gap-1.5">
-                      <Calendar
-                        className="h-3 w-3 shrink-0 text-gdg-blue"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{ev.title}</span>
-                    </span>
-                    <ArrowRight
-                      className="h-3 w-3 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ))}
-              </div>
+            {/* Direct Link to Session on /events */}
+            {primarySession && (
+              <Link
+                href={`/events/${primarySession.slug}`}
+                tabIndex={isFlipped ? 0 : -1}
+                onClick={handleLinkClick}
+                className="group flex items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas/80 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-gdg-blue/50 hover:text-gdg-blue-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+              >
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <Calendar
+                    className="h-3 w-3 shrink-0 text-gdg-blue"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{primarySession.title}</span>
+                </span>
+                <ArrowRight
+                  className="h-3 w-3 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
+                  aria-hidden="true"
+                />
+              </Link>
             )}
           </div>
 
@@ -378,7 +412,9 @@ export function TeamCard({
               onClick={handleLinkClick}
               className="font-mono text-[10.5px] font-semibold text-gdg-blue-ink transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
             >
-              All events &rarr;
+              {sessionsLed.length > 1
+                ? `${sessionsLed.length} sessions →`
+                : "All events →"}
             </Link>
           </div>
         </div>

@@ -285,13 +285,13 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
     });
   }, [members, selectedVertical, normalizedQuery]);
 
-  const coreTeam = useMemo(
-    () => filteredMembers.filter((member) => member.tier === "core"),
+  const leadershipTeam = useMemo(
+    () => filteredMembers.filter((member) => member.tier === "leadership"),
     [filteredMembers]
   );
 
-  const jctTeam = useMemo(
-    () => filteredMembers.filter((member) => member.tier === "jct"),
+  const verticalLeads = useMemo(
+    () => filteredMembers.filter((member) => member.tier === "vertical"),
     [filteredMembers]
   );
 
@@ -333,21 +333,21 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
         </div>
       ) : showTwoTierSplit ? (
         <div className="space-y-8 lg:space-y-12">
-          {/* Tier 1: Core Team (2 Organizers) */}
+          {/* Tier 1: Chapter Leadership (2 Core Organizers) */}
           <section
-            aria-labelledby="core-team-heading"
+            aria-labelledby="leadership-team-heading"
             className="space-y-2.5 lg:space-y-2"
           >
             <div className="flex items-baseline justify-between gap-2">
               <h2
-                id="core-team-heading"
+                id="leadership-team-heading"
                 className="text-lg font-extrabold tracking-tight text-ink sm:text-xl"
               >
-                <KineticText text="Core Team" mode="mount" />
+                <KineticText text="Chapter Leadership" mode="mount" />
               </h2>
               <div className="flex shrink-0 items-center gap-2">
                 <span className="hidden whitespace-nowrap font-mono text-xs text-ink-muted lg:inline">
-                  {`${coreTeam.length} organizers · Click any badge to flip`}
+                  {`${leadershipTeam.length} organizers · Click any badge to flip`}
                 </span>
                 <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[11px] font-medium text-ink-muted lg:hidden">
                   <span>Swipe</span>
@@ -357,7 +357,7 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
             </div>
 
             <MobileSwipeCarousel
-              members={coreTeam}
+              members={leadershipTeam}
               variant="leadership"
               flippedSlugs={flippedSlugs}
               highlightedSlug={highlightedSlug}
@@ -366,7 +366,7 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
 
             <div className="hidden lg:block">
               <HangingLanyardRow
-                members={coreTeam}
+                members={leadershipTeam}
                 variant="leadership"
                 columns={2}
                 flippedSlugs={flippedSlugs}
@@ -376,22 +376,22 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
             </div>
           </section>
 
-          {/* Tier 2: Junior Core Team · JCT (4 Track Leads — 1 per track) */}
+          {/* Tier 2: Vertical Leads (4 Core Track Leads — 1 per track) */}
           <ScrollStage>
             <section
-              aria-labelledby="jct-team-heading"
+              aria-labelledby="vertical-leads-heading"
               className="space-y-2.5 lg:space-y-3"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <h2
-                  id="jct-team-heading"
+                  id="vertical-leads-heading"
                   className="text-lg font-extrabold tracking-tight text-ink sm:text-xl"
                 >
-                  <KineticText text="Junior Core Team · JCT" />
+                  <KineticText text="Vertical Leads" />
                 </h2>
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="hidden whitespace-nowrap font-mono text-xs text-ink-muted lg:inline">
-                    {`${jctTeam.length} track leads · 1 per vertical`}
+                    {`${verticalLeads.length} leads · 1 per vertical`}
                   </span>
                   <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[11px] font-medium text-ink-muted lg:hidden">
                     <span>Swipe</span>
@@ -401,7 +401,7 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
               </div>
 
               <MobileSwipeCarousel
-                members={jctTeam}
+                members={verticalLeads}
                 variant="vertical"
                 flippedSlugs={flippedSlugs}
                 highlightedSlug={highlightedSlug}
@@ -410,7 +410,7 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
 
               <div className="hidden lg:block">
                 <HangingLanyardRow
-                  members={jctTeam}
+                  members={verticalLeads}
                   variant="vertical"
                   columns={4}
                   flippedSlugs={flippedSlugs}

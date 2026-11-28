@@ -30,7 +30,7 @@ export interface TeamMember {
   slug: string;
   name: string;
   role: string;
-  tier: "core" | "jct";
+  tier: "leadership" | "vertical";
   vertical: TeamVertical;
   accentColor: "blue" | "red" | "yellow" | "green";
   bio: string;
@@ -61,7 +61,7 @@ export const teamMembers: TeamMember[] = [
     slug: "karthik-gowda",
     name: "Karthik Gowda",
     role: "GDG on Campus Organizer",
-    tier: "core",
+    tier: "leadership",
     vertical: "Lead & Core",
     accentColor: "blue",
     bio: "Runs the semester calendar, plans track workshops, and helps RVCE students turn side projects into open-source repos.",
@@ -82,7 +82,7 @@ export const teamMembers: TeamMember[] = [
     slug: "pranav-reddy",
     name: "Pranav Reddy",
     role: "Technical Operations Lead",
-    tier: "core",
+    tier: "leadership",
     vertical: "Lead & Core",
     accentColor: "blue",
     bio: "Sets up workshop labs, speaker checklists, and starter runbooks so first-year students can jump right in.",
@@ -102,7 +102,7 @@ export const teamMembers: TeamMember[] = [
     slug: "sneha-joshi",
     name: "Sneha Joshi",
     role: "Web Vertical Lead",
-    tier: "jct",
+    tier: "vertical",
     vertical: "Dev Vertical",
     accentColor: "blue",
     bio: "Builds fast React apps, debugs tricky CSS layouts, and leads Chrome DevTools performance clinics on campus.",
@@ -123,7 +123,7 @@ export const teamMembers: TeamMember[] = [
     slug: "devika-sharma",
     name: "Devika Sharma",
     role: "AI / ML Vertical Lead",
-    tier: "jct",
+    tier: "vertical",
     vertical: "AI / ML",
     accentColor: "green",
     bio: "Builds tool-calling AI agents, automated eval suites, and local model pipelines that hold up in live demos.",
@@ -144,7 +144,7 @@ export const teamMembers: TeamMember[] = [
     slug: "tanvi-desai",
     name: "Tanvi Desai",
     role: "Cloud Vertical Lead",
-    tier: "jct",
+    tier: "vertical",
     vertical: "Cloud",
     accentColor: "red",
     bio: "Leads Linux container clinics, Kubernetes study jams, and zero-downtime deployment labs on Google Cloud.",
@@ -165,7 +165,7 @@ export const teamMembers: TeamMember[] = [
     slug: "meera-nair",
     name: "Meera Nair",
     role: "Android & Design Lead",
-    tier: "jct",
+    tier: "vertical",
     vertical: "Design",
     accentColor: "yellow",
     bio: "Crafts Jetpack Compose and Flutter layouts alongside high-contrast WCAG AA Light and Dark design tokens.",

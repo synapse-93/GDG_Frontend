@@ -153,7 +153,7 @@ export function EventPoster({
       <div
         className={`relative flex w-full flex-col justify-between overflow-hidden bg-[#151513] text-white select-none ${
           size === "hero"
-            ? "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.32)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            ? "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             : ""
         } ${heightClass} ${className}`.trim()}
       >
