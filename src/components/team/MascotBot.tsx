@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type KeyboardEvent,
@@ -9,46 +10,70 @@ import {
 } from "react";
 import * as m from "motion/react-m";
 import { useMotionValue, useReducedMotion, useSpring } from "motion/react";
-import type { PortraitMask } from "@/data/team";
+import type { PortraitMask, PortraitMotif } from "@/data/team";
 import type { AccentColor } from "@/lib/accents";
 
 interface MascotBotProps {
   name: string;
   mask: PortraitMask;
+  motif: PortraitMotif;
   accentColor: AccentColor;
+  isCoreLead?: boolean;
   seed?: number;
   tabIndex?: number;
   className?: string;
 }
 
-const BOT_PALETTE: Record<
+const MASCOT_PALETTE: Record<
   AccentColor,
-  { body: string; highlight: string; pillBg: string; eyeStroke: string }
+  {
+    top: string;
+    bottom: string;
+    rim: string;
+    eye: string;
+  }
 > = {
   blue: {
-    body: "#1A73E8",
-    highlight: "#4285F4",
-    pillBg: "#FFFFFF",
-    eyeStroke: "none",
+    top: "#4285F4",
+    bottom: "#1765CC",
+    rim: "#A8C7FA",
+    eye: "#FFFFFF",
   },
   green: {
-    body: "#137333",
-    highlight: "#34A853",
-    pillBg: "#FFFFFF",
-    eyeStroke: "none",
+    top: "#34A853",
+    bottom: "#137333",
+    rim: "#A8DAB5",
+    eye: "#FFFFFF",
   },
   red: {
-    body: "#C5221F",
-    highlight: "#EA4335",
-    pillBg: "#FFFFFF",
-    eyeStroke: "none",
+    top: "#EA4335",
+    bottom: "#C5221F",
+    rim: "#FAD2CF",
+    eye: "#FFFFFF",
   },
   yellow: {
-    body: "#FBBC04",
-    highlight: "#FDD663",
-    pillBg: "#111827",
-    eyeStroke: "#111827",
+    // Strictly #111827 dark ink eyes on Google Yellow for crisp contrast
+    top: "#FDD663",
+    bottom: "#F9AB00",
+    rim: "#FEF7E0",
+    eye: "#111827",
   },
+};
+
+const EYE_PERSONALITY: Record<
+  PortraitMotif,
+  { eyeHeight: number; tilt: number }
+> = {
+  orbit: { eyeHeight: 16, tilt: 4 },
+  grid: { eyeHeight: 15, tilt: -4 },
+  prism: { eyeHeight: 16, tilt: 4 },
+  stack: { eyeHeight: 14, tilt: -4 },
+  nodes: { eyeHeight: 15, tilt: 4 },
+  wave: { eyeHeight: 17, tilt: -4 },
+  terminal: { eyeHeight: 15, tilt: 4 },
+  mesh: { eyeHeight: 14, tilt: -4 },
+  compass: { eyeHeight: 16, tilt: -4 },
+  kinetic: { eyeHeight: 15, tilt: 4 },
 };
 
 // Single shared passive window pointermove dispatcher for 60fps zero-re-render eye tracking
@@ -84,126 +109,120 @@ function subscribeGlobalPointer(listener: PointerListener): () => void {
   };
 }
 
-function MascotShape({
+function MascotBody({
   mask,
-  body,
-  highlight,
+  gradId,
+  rimColor,
 }: {
   mask: PortraitMask;
-  body: string;
-  highlight: string;
+  gradId: string;
+  rimColor: string;
 }) {
-  switch (mask) {
-    case "hexagon":
-      return (
-        <>
-          <path
-            d="M32 4 L55 17.5 C57 18.6 58 20.7 58 23 V41 C58 43.3 57 45.4 55 46.5 L32 60 L9 46.5 C7 45.4 6 43.3 6 41 V23 C6 20.7 7 18.6 9 17.5 Z"
-            fill={body}
-          />
-          <path
-            d="M32 9 L51 20 V31 C43 26 21 26 13 31 V20 Z"
-            fill={highlight}
-            fillOpacity="0.45"
-          />
-        </>
-      );
-    case "arch":
-      return (
-        <>
-          <path
-            d="M11 54 V28 C11 15.8 20.4 6 32 6 C43.6 6 53 15.8 53 28 V54 C53 56.8 50.8 59 48 59 H16 C13.2 59 11 56.8 11 54 Z"
-            fill={body}
-          />
-          <path
-            d="M16 28 C16 18.8 23.2 11 32 11 C40.8 11 48 18.8 48 28 V32 H16 Z"
-            fill={highlight}
-            fillOpacity="0.45"
-          />
-        </>
-      );
-    case "squircle":
-      return (
-        <>
-          <rect x="7" y="7" width="50" height="50" rx="16" fill={body} />
-          <rect
-            x="12"
-            y="11"
-            width="40"
-            height="19"
-            rx="10"
-            fill={highlight}
-            fillOpacity="0.45"
-          />
-        </>
-      );
-    case "clover":
-      return (
-        <>
-          <circle cx="22" cy="22" r="15" fill={body} />
-          <circle cx="42" cy="22" r="15" fill={body} />
-          <circle cx="22" cy="42" r="15" fill={body} />
-          <circle cx="42" cy="42" r="15" fill={body} />
-          <rect x="16" y="16" width="32" height="32" rx="8" fill={body} />
-          <circle cx="23" cy="21" r="8" fill={highlight} fillOpacity="0.45" />
-          <circle cx="41" cy="21" r="8" fill={highlight} fillOpacity="0.45" />
-        </>
-      );
-    case "scallop":
-      return (
-        <>
-          <rect x="10" y="10" width="44" height="44" rx="13" fill={body} />
-          <rect
-            x="10"
-            y="10"
-            width="44"
-            height="44"
-            rx="13"
-            transform="rotate(45 32 32)"
-            fill={body}
-          />
-          <circle cx="32" cy="24" r="14" fill={highlight} fillOpacity="0.4" />
-        </>
-      );
-    case "circle":
-    default:
-      return (
-        <>
-          <circle cx="32" cy="32" r="26" fill={body} />
-          <path
-            d="M14 25 C18 14 46 14 50 25 Z"
-            fill={highlight}
-            fillOpacity="0.45"
-          />
-        </>
-      );
+  if (mask === "hexagon") {
+    return (
+      <path
+        d="M34 14H86C91.5 14 96.5 17 99.2 21.8L113.5 47.2C116.2 52 116.2 58 113.5 62.8L99.2 88.2C96.5 93 91.5 96 86 96H34C28.5 96 23.5 93 20.8 88.2L6.5 62.8C3.8 58 3.8 52 6.5 47.2L20.8 21.8C23.5 17 28.5 14 34 14Z"
+        transform="translate(0 5)"
+        fill={`url(#${gradId})`}
+        stroke={rimColor}
+        strokeOpacity="0.35"
+        strokeWidth="2.5"
+      />
+    );
   }
+  if (mask === "arch") {
+    return (
+      <path
+        d="M14 98V56C14 30.6 34.6 10 60 10C85.4 10 106 30.6 106 56V98C106 104.6 100.6 110 94 110H26C19.4 110 14 104.6 14 98Z"
+        fill={`url(#${gradId})`}
+        stroke={rimColor}
+        strokeOpacity="0.35"
+        strokeWidth="2.5"
+      />
+    );
+  }
+  if (mask === "clover") {
+    return (
+      <path
+        d="M60 14C43 8 21 17 17 34C12 50 19 56 19 60C19 64 12 70 17 86C21 103 43 112 60 106C77 112 99 103 103 86C108 70 101 64 101 60C101 56 108 50 103 34C99 17 77 8 60 14Z"
+        fill={`url(#${gradId})`}
+        stroke={rimColor}
+        strokeOpacity="0.35"
+        strokeWidth="2.5"
+      />
+    );
+  }
+  if (mask === "scallop") {
+    return (
+      <path
+        d="M60 8C67 8 71 15 77 17C83 19 91 16 96 21C101 26 98 34 100 40C102 46 110 50 110 57C110 64 103 68 101 74C99 80 102 88 97 93C92 98 84 95 78 97C72 99 68 107 60 107C52 107 48 99 42 97C36 95 28 98 23 93C18 88 21 80 19 74C17 68 10 64 10 57C10 50 18 46 20 40C22 34 19 26 24 21C29 16 37 19 43 17C49 15 53 8 60 8Z"
+        fill={`url(#${gradId})`}
+        stroke={rimColor}
+        strokeOpacity="0.35"
+        strokeWidth="2.5"
+      />
+    );
+  }
+  if (mask === "circle") {
+    return (
+      <circle
+        cx="60"
+        cy="60"
+        r="50"
+        fill={`url(#${gradId})`}
+        stroke={rimColor}
+        strokeOpacity="0.35"
+        strokeWidth="2.5"
+      />
+    );
+  }
+  return (
+    <rect
+      x="12"
+      y="12"
+      width="96"
+      height="96"
+      rx="32"
+      fill={`url(#${gradId})`}
+      stroke={rimColor}
+      strokeOpacity="0.35"
+      strokeWidth="2.5"
+    />
+  );
 }
 
 /**
- * Interactive flat Material 3 geometric mascot bot for RVCE Chapter Passes.
- * Features 60fps cursor eye-tracking (single passive window listener, zero re-renders),
- * squash-and-stretch hop on click/tap, hover tilt, and staggered natural blinks.
+ * Interactive Material 3 Expressive geometric mascot bot for RVCE Chapter Passes.
+ * Uses the exact rounded M3 silhouettes, glossy highlight arc, minimal pill eyes,
+ * and 4-color Google chin dots — paired with 60fps cursor eye-tracking,
+ * squash-and-stretch click hop, hover tilt, and staggered natural blinks.
  */
 export function MascotBot({
   name,
   mask,
+  motif,
   accentColor,
+  isCoreLead = false,
   seed = 1,
   tabIndex = 0,
   className = "h-14 w-14",
 }: MascotBotProps) {
+  const reactId = useId();
   const prefersReducedMotion = useReducedMotion();
   const botRef = useRef<HTMLButtonElement>(null);
   const [isHopping, setIsHopping] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
+
+  const gradId = `gdg-mascot-grad-${reactId.replace(/:/g, "")}`;
+  const colors = MASCOT_PALETTE[accentColor];
+  const personality = EYE_PERSONALITY[motif];
 
   const rawEyeX = useMotionValue(0);
   const rawEyeY = useMotionValue(0);
   const eyeX = useSpring(rawEyeX, { stiffness: 320, damping: 24 });
   const eyeY = useSpring(rawEyeY, { stiffness: 320, damping: 24 });
 
-  // Desktop cursor eye-tracking clamped to ±3.5px X and ±2.5px Y
+  // Desktop cursor eye-tracking (±7.5 X / ±5.5 Y in 120×120 viewBox = ±3.5px X / ±2.5px Y at 56px)
   useEffect(() => {
     if (prefersReducedMotion) {
       rawEyeX.set(0);
@@ -232,13 +251,12 @@ export function MascotBot({
         return;
       }
 
-      // Smoothly ramp from 0 near center to full ±3.5 / ±2.5 deflection at ~160px
       const scale = Math.min(1, dist / 160);
       const nx = (dx / dist) * scale;
       const ny = (dy / dist) * scale;
 
-      rawEyeX.set(Math.max(-3.5, Math.min(3.5, nx * 3.5)));
-      rawEyeY.set(Math.max(-2.5, Math.min(2.5, ny * 2.5)));
+      rawEyeX.set(Math.max(-7.5, Math.min(7.5, nx * 7.5)));
+      rawEyeY.set(Math.max(-5.5, Math.min(5.5, ny * 5.5)));
     });
 
     return unsubscribe;
@@ -264,7 +282,6 @@ export function MascotBot({
       }, baseDelay);
     };
 
-    // Stagger initial blink per mascot so cards never blink in unison
     const initialDelay = 1600 + ((seed * 617) % 3400);
     blinkTimer = window.setTimeout(() => {
       setIsBlinking(true);
@@ -301,9 +318,6 @@ export function MascotBot({
     }
   };
 
-  const palette = BOT_PALETTE[accentColor];
-  const hoverRotate = seed % 2 === 0 ? 4 : -4;
-
   return (
     <m.button
       ref={botRef}
@@ -314,13 +328,13 @@ export function MascotBot({
       aria-label={`Say hi to ${name}'s mascot`}
       title={`Poke ${name.split(" ")[0]}'s mascot`}
       whileHover={
-        prefersReducedMotion ? undefined : { y: -3, rotate: hoverRotate }
+        prefersReducedMotion ? undefined : { y: -3, rotate: personality.tilt }
       }
       transition={{ type: "spring", stiffness: 360, damping: 20 }}
       className={`relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] ${className}`}
     >
       <m.svg
-        viewBox="0 0 64 64"
+        viewBox="0 0 120 120"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
@@ -343,14 +357,33 @@ export function MascotBot({
         style={{ transformOrigin: "50% 85%" }}
         className="h-full w-full overflow-visible"
       >
-        {/* Flat M3 Geometric Body (Zero Blur / Zero Neon Glow) */}
-        <MascotShape
-          mask={mask}
-          body={palette.body}
-          highlight={palette.highlight}
+        <defs>
+          <linearGradient
+            id={gradId}
+            x1="16"
+            y1="10"
+            x2="104"
+            y2="112"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor={colors.top} />
+            <stop offset="100%" stopColor={colors.bottom} />
+          </linearGradient>
+        </defs>
+
+        <MascotBody mask={mask} gradId={gradId} rimColor={colors.rim} />
+
+        {/* Subtle glossy upper highlight arc */}
+        <ellipse
+          cx="48"
+          cy="30"
+          rx="20"
+          ry="7"
+          fill="#FFFFFF"
+          fillOpacity="0.18"
         />
 
-        {/* Cursor-Tracking & Staggered-Blink Eyes Group */}
+        {/* Expressive Minimal Pill Eyes (60fps cursor tracking + staggered blink) */}
         <m.g
           style={
             prefersReducedMotion
@@ -368,47 +401,36 @@ export function MascotBot({
                 : { scaleY: 1 }
             }
             transition={{ duration: 0.14, ease: "easeInOut" }}
-            style={{ transformOrigin: "32px 27.5px" }}
+            style={{ transformOrigin: "60px 58px" }}
           >
-            {/* Left Eye */}
-            <circle
-              cx="23.5"
-              cy="27.5"
-              r="5.6"
-              fill="#FFFFFF"
-              stroke={palette.eyeStroke}
-              strokeWidth={palette.eyeStroke === "none" ? 0 : 1}
+            <rect
+              x="43"
+              y={58 - personality.eyeHeight / 2}
+              width="8.5"
+              height={personality.eyeHeight}
+              rx="4.25"
+              fill={colors.eye}
             />
-            <circle cx="23.5" cy="27.5" r="2.7" fill="#111827" />
-            <circle cx="24.6" cy="26.3" r="0.95" fill="#FFFFFF" />
-
-            {/* Right Eye */}
-            <circle
-              cx="40.5"
-              cy="27.5"
-              r="5.6"
-              fill="#FFFFFF"
-              stroke={palette.eyeStroke}
-              strokeWidth={palette.eyeStroke === "none" ? 0 : 1}
+            <rect
+              x="64.5"
+              y={58 - personality.eyeHeight / 2}
+              width="8.5"
+              height={personality.eyeHeight}
+              rx="4.25"
+              fill={colors.eye}
             />
-            <circle cx="40.5" cy="27.5" r="2.7" fill="#111827" />
-            <circle cx="41.6" cy="26.3" r="0.95" fill="#FFFFFF" />
           </m.g>
         </m.g>
 
-        {/* Crisp 4-Color Google Dot Bar */}
-        <rect
-          x="18.5"
-          y="40.5"
-          width="27"
-          height="7.5"
-          rx="3.75"
-          fill={palette.pillBg}
-        />
-        <circle cx="23.5" cy="44.25" r="2" fill="#4285F4" />
-        <circle cx="29.2" cy="44.25" r="2" fill="#EA4335" />
-        <circle cx="34.8" cy="44.25" r="2" fill="#FBBC04" />
-        <circle cx="40.5" cy="44.25" r="2" fill="#34A853" />
+        {/* Core-Lead 4-Color Google Signature Dots */}
+        {isCoreLead && (
+          <g>
+            <circle cx="45" cy="90" r="3" fill="#A8C7FA" />
+            <circle cx="55" cy="90" r="3" fill="#F28B82" />
+            <circle cx="65" cy="90" r="3" fill="#FBBC04" />
+            <circle cx="75" cy="90" r="3" fill="#81C995" />
+          </g>
+        )}
       </m.svg>
     </m.button>
   );

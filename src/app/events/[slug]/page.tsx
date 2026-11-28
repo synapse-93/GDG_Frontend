@@ -12,7 +12,6 @@ import {
   Layers,
   MapPin,
   Monitor,
-  Terminal,
   User,
 } from "lucide-react";
 import { EventAgenda } from "@/components/events/EventAgenda";
@@ -21,6 +20,7 @@ import {
   EventUtilities,
   MobileEventActionButtons,
 } from "@/components/events/EventUtilities";
+import { LabPrepChecklist } from "@/components/events/LabPrepChecklist";
 import { GridCrosshairs } from "@/components/ui/GridCrosshairs";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ScrollStage } from "@/components/ui/ScrollStage";
@@ -265,32 +265,13 @@ async function EventDetailContent({ params }: EventDetailPageProps) {
               </section>
             </ScrollStage>
 
-            {/* Prerequisites */}
+            {/* Interactive Client-Side Lab Prep Checklist */}
             <ScrollStage>
               <section
                 aria-labelledby="prerequisites-heading"
                 className="border-t border-hairline pt-10"
               >
-                <h2
-                  id="prerequisites-heading"
-                  className="text-2xl font-extrabold tracking-tight text-ink"
-                >
-                  Before you arrive
-                </h2>
-                <ul className="mt-5 space-y-3">
-                  {event.prerequisites.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-3 text-sm leading-relaxed text-ink-muted sm:text-base"
-                    >
-                      <Terminal
-                        className="mt-1 h-4 w-4 shrink-0 text-gdg-blue"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                <LabPrepChecklist items={event.prerequisites} />
               </section>
             </ScrollStage>
 

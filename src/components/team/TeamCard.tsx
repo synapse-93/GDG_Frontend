@@ -234,7 +234,9 @@ export function TeamCard({
               <MascotBot
                 name={member.name}
                 mask={member.portraitMask}
+                motif={member.portraitMotif}
                 accentColor={member.accentColor}
+                isCoreLead={member.tier === "leadership"}
                 seed={barcodeSeed}
                 tabIndex={isFlipped ? -1 : 0}
                 className="h-14 w-14"

@@ -1,10 +1,10 @@
 "use client";
 
 import type { PointerEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import * as m from "motion/react-m";
 import { ArrowRight, Search } from "lucide-react";
+import { EventArtwork } from "@/components/events/EventArtwork";
 import { CountdownTimer } from "@/components/home/CountdownTimer";
 import { HeroTrackPlayground } from "@/components/home/HeroTrackPlayground";
 import { COMMAND_PALETTE_EVENT } from "@/components/layout/CommandPalette";
@@ -110,33 +110,31 @@ export function HeroSection() {
           }}
           className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
-          {/* Left (5 cols): Full-Bleed Next Session Photo Card + Live Countdown */}
+          {/* Left (5 cols): Vibrant Material 3 Next Session Poster Card + Large EventArtwork + Live Countdown */}
           {nextEvent && (
             <Link
               href={`/events/${nextEvent.slug}`}
               onPointerMove={handleSpotlightMove}
-              className="gdg-card-bevel gdg-spotlight group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl border border-hairline bg-[#151513] p-5 text-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-ink/30 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] lg:col-span-5 lg:h-[305px]"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px)",
+                backgroundSize: "16px 16px",
+              }}
+              className="gdg-card-bevel gdg-spotlight group relative flex min-h-[296px] flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-[#C5221F] p-5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] lg:col-span-5 lg:h-[305px]"
             >
-              <Image
-                src="/images/campus/hero-workshop.jpg"
-                alt="RVCE students collaborating with laptops at a campus developer workshop"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none"
-              />
+              {/* Soft Ambient Corner Warmth (No Cluttered Giant Shapes) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#961816]/75 via-transparent to-[#EA4335]/35"
               />
               <div
                 aria-hidden="true"
                 className="gdg-spotlight-layer pointer-events-none absolute inset-0 z-10 rounded-2xl"
               />
 
-              {/* Top-Left Next Session Badge */}
+              {/* Top Row: Next Session Pill + Arrow */}
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 rounded-md border border-white/25 bg-black/55 px-2.5 py-1 font-mono text-xs font-semibold text-white backdrop-blur-[2px]">
+                <span className="inline-flex items-center gap-2 rounded-md bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#111827]">
                   <span
                     aria-hidden="true"
                     className="h-1.5 w-1.5 rounded-full bg-[#34A853]"
@@ -144,21 +142,26 @@ export function HeroSection() {
                   <span>{`Next Session · ${shortDate}`}</span>
                 </span>
 
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-black/45 text-white transition-transform duration-200 group-hover:translate-x-0.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-black/25 text-white transition-transform duration-200 group-hover:translate-x-0.5">
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
 
-              {/* Bottom Event Info + Live Countdown */}
-              <div className="relative z-10 mt-auto pt-8">
-                <h2 className="text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
+              {/* Expressive M3 Tux-Bot Anchored Cleanly on Right Side */}
+              <div className="relative z-10 my-1 flex justify-end sm:absolute sm:top-1/2 sm:right-6 sm:my-0 sm:-translate-y-1/2">
+                <EventArtwork
+                  slug={nextEvent.slug}
+                  className="h-28 w-28 sm:h-32 sm:w-32"
+                />
+              </div>
+
+              {/* Bottom-Left Event Info + Static Tabular Countdown */}
+              <div className="relative z-10 mt-auto max-w-[290px] sm:max-w-[320px]">
+                <h2 className="text-2xl font-bold tracking-tight text-white sm:text-[1.7rem]">
                   {nextEvent.title}
                 </h2>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-white/85">
+                <p className="mt-1 flex flex-col gap-0.5 font-mono text-xs text-[#FDE5E3]">
                   <span>{nextEvent.venue}</span>
-                  <span aria-hidden="true" className="hidden sm:inline">
-                    &middot;
-                  </span>
                   <span className="whitespace-nowrap tabular-nums">
                     {nextEvent.timeDisplay}
                   </span>
@@ -185,7 +188,10 @@ export function HeroSection() {
             />
 
             {/* Top: 4 Colored Google Geometric Squares */}
-            <div aria-hidden="true" className="relative z-10 flex items-center gap-2">
+            <div
+              aria-hidden="true"
+              className="relative z-10 flex items-center gap-2"
+            >
               <span className="h-3 w-3 rounded-[2px] bg-[#4285F4]" />
               <span className="h-3 w-3 rounded-[2px] bg-[#34A853]" />
               <span className="h-3 w-3 rounded-[2px] bg-[#EA4335]" />

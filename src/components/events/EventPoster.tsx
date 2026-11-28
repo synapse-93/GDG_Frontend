@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import * as m from "motion/react-m";
-import { DomainArtwork, type DomainKey } from "@/components/brand/DomainArtwork";
+import { EventArtwork } from "@/components/events/EventArtwork";
 import type { EventItem, EventTrack } from "@/data/events";
 
 interface EventPosterProps {
@@ -75,34 +75,6 @@ const POSTER_THEMES: Record<EventTrack, PosterTheme> = {
   },
 };
 
-function resolveEventDomain(event: EventItem): DomainKey {
-  switch (event.slug) {
-    case "linux-and-systems-night":
-      return "linux";
-    case "cloud-study-jam-kubernetes-on-gcp":
-      return "cloud";
-    case "autonomous-ai-agents-workshop":
-      return "ai";
-    case "web-performance-and-edge-architecture":
-      return "web";
-    case "flutter-and-compose-ui-lab":
-      return "android";
-    case "devfest-campus-warmup":
-      return "devfest";
-    default:
-      switch (event.track) {
-        case "Cloud":
-          return "cloud";
-        case "AI / ML":
-          return "ai";
-        case "Android":
-          return "android";
-        default:
-          return "web";
-      }
-  }
-}
-
 function parseDateTokens(dateDisplay: string): {
   day: string;
   month: string;
@@ -123,7 +95,6 @@ export function EventPoster({
   className = "",
 }: EventPosterProps) {
   const theme = POSTER_THEMES[event.track];
-  const domain = resolveEventDomain(event);
   const { day, month, year } = parseDateTokens(event.dateDisplay);
   const isUpcoming = event.status === "upcoming";
   const isYellow = event.track === "Android";
@@ -133,7 +104,7 @@ export function EventPoster({
       ? "min-h-[224px] sm:min-h-[256px]"
       : size === "recap"
       ? "min-h-[220px] sm:min-h-[250px]"
-      : "min-h-[160px] lg:min-h-0 lg:h-[148px]";
+      : "min-h-[164px] lg:min-h-0 lg:h-[164px]";
 
   const topPad = size === "card" ? "p-3.5 sm:p-4" : "p-5";
   const bottomPad =
@@ -265,171 +236,26 @@ export function EventPoster({
 
   return (
     <div
-      className={`domain-artwork-interactive relative flex w-full flex-col justify-between overflow-hidden select-none ${heightClass} ${className}`.trim()}
-      style={{ backgroundColor: theme.bg, color: theme.ink }}
+      className={`relative flex w-full flex-col justify-between overflow-hidden select-none ${heightClass} ${className}`.trim()}
+      style={{
+        backgroundColor: theme.bg,
+        color: theme.ink,
+        backgroundImage: isYellow
+          ? "radial-gradient(rgba(17,24,39,0.08) 1px, transparent 1px)"
+          : "radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px)",
+        backgroundSize: "16px 16px",
+      }}
     >
-      {/* Expressive Material 3 Geometric Cutout Layer */}
-      <svg
+      {/* Subtle Gradient Depth (No Clashing Giant Watermark Numerals) */}
+      <div
         aria-hidden="true"
-        viewBox="0 0 480 260"
-        preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute inset-0 h-full w-full"
-      >
-        {event.track === "Web" && (
-          <>
-            <path
-              d="M270 260V125C270 67.01 317.01 20 375 20C432.99 20 480 67.01 480 125V260H270Z"
-              fill={theme.shapePrimary}
-            />
-            <rect
-              x="318"
-              y="76"
-              width="114"
-              height="184"
-              rx="57"
-              fill={theme.shapeSecondary}
-            />
-            <rect
-              x="212"
-              y="186"
-              width="120"
-              height="44"
-              rx="22"
-              fill={theme.shapeAccent}
-              fillOpacity="0.32"
-            />
-          </>
-        )}
-
-        {event.track === "AI / ML" && (
-          <>
-            <g transform="translate(362 132)">
-              <circle cx="-46" cy="-42" r="56" fill={theme.shapePrimary} />
-              <circle cx="46" cy="-42" r="56" fill={theme.shapePrimary} />
-              <circle cx="-46" cy="42" r="56" fill={theme.shapePrimary} />
-              <circle cx="46" cy="42" r="56" fill={theme.shapePrimary} />
-              <circle cx="0" cy="0" r="34" fill={theme.shapeSecondary} />
-              <circle
-                cx="0"
-                cy="0"
-                r="14"
-                fill={theme.shapeAccent}
-                fillOpacity="0.65"
-              />
-            </g>
-            <rect
-              x="220"
-              y="168"
-              width="66"
-              height="66"
-              rx="18"
-              transform="rotate(45 253 201)"
-              fill={theme.shapeSecondary}
-              fillOpacity="0.65"
-            />
-          </>
-        )}
-
-        {event.track === "Cloud" && (
-          <>
-            <rect
-              x="246"
-              y="-18"
-              width="250"
-              height="108"
-              rx="54"
-              fill={theme.shapePrimary}
-            />
-            <rect
-              x="294"
-              y="108"
-              width="210"
-              height="96"
-              rx="48"
-              fill={theme.shapeSecondary}
-            />
-            <circle
-              cx="260"
-              cy="196"
-              r="42"
-              fill={theme.shapeAccent}
-              fillOpacity="0.28"
-            />
-            <circle cx="288" cy="144" r="14" fill={theme.shapeSecondary} />
-          </>
-        )}
-
-        {event.track === "Android" && (
-          <>
-            <g transform="translate(368 134)">
-              <rect
-                x="-82"
-                y="-82"
-                width="164"
-                height="164"
-                rx="46"
-                fill={theme.shapePrimary}
-              />
-              <rect
-                x="-82"
-                y="-82"
-                width="164"
-                height="164"
-                rx="46"
-                transform="rotate(30)"
-                fill={theme.shapePrimary}
-              />
-              <rect
-                x="-82"
-                y="-82"
-                width="164"
-                height="164"
-                rx="46"
-                transform="rotate(60)"
-                fill={theme.shapeSecondary}
-                fillOpacity="0.45"
-              />
-              <circle
-                cx="0"
-                cy="0"
-                r="38"
-                fill={theme.shapeAccent}
-                fillOpacity="0.14"
-              />
-            </g>
-            <rect
-              x="212"
-              y="188"
-              width="98"
-              height="36"
-              rx="18"
-              fill={theme.shapeSecondary}
-              fillOpacity="0.45"
-            />
-          </>
-        )}
-      </svg>
-
-      {/* Scroll-Driven Parallax Layer: Oversized Expressive Date Numeral Watermark */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 480 260"
-        preserveAspectRatio="xMidYMid slice"
-        className="gdg-poster-parallax pointer-events-none absolute inset-0 h-full w-full"
-      >
-        <text
-          x="456"
-          y="236"
-          textAnchor="end"
-          fill={theme.dateWatermark}
-          fontFamily="var(--font-plus-jakarta-sans), sans-serif"
-          fontSize="148"
-          fontWeight="800"
-          letterSpacing="-0.05em"
-        >
-          {day}
-        </text>
-      </svg>
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: isYellow
+            ? "linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 55%, rgba(227,160,0,0.28) 100%)"
+            : "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 55%, rgba(0,0,0,0.22) 100%)",
+        }}
+      />
 
       {/* Top Row: Track Badge + High-Contrast Scrim Status & Mode Pills */}
       <div
@@ -474,14 +300,14 @@ export function EventPoster({
         </span>
       </div>
 
-      {/* Bottom Row: Oversized Poster Date Lockup + Original DomainArtwork Illustration */}
+      {/* Bottom Row: Date Lockup Left + Crisp Interactive EventArtwork Diagram Right */}
       <div
-        className={`relative z-10 flex items-end justify-between gap-4 ${bottomPad}`}
+        className={`relative z-10 flex items-end justify-between gap-3 ${bottomPad}`}
       >
         <div className="min-w-0">
           <div className="flex items-baseline gap-1.5 sm:gap-2">
             <span
-              className={`font-sans font-extrabold tracking-[-0.04em] leading-none tabular-nums ${
+              className={`font-display font-extrabold tracking-[-0.04em] leading-none tabular-nums ${
                 size === "card" ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"
               }`}
             >
@@ -528,13 +354,12 @@ export function EventPoster({
         </div>
 
         <div className="shrink-0">
-          <DomainArtwork
-            domain={domain}
-            size={size === "card" ? "md" : "lg"}
-            tone={isYellow ? "on-yellow" : "auto"}
-            interactive
+          <EventArtwork
+            slug={event.slug}
             className={
-              size === "card" ? "h-16 w-16 lg:h-[68px] lg:w-[68px]" : undefined
+              size === "card"
+                ? "h-24 w-24"
+                : "h-24 w-24 sm:h-32 sm:w-32"
             }
           />
         </div>

@@ -8,6 +8,7 @@ export interface AgendaItem {
   memberSlug: string;
   notes: string;
   setupTip: string;
+  command: string;
 }
 
 export interface RecapImage {
@@ -82,6 +83,7 @@ export const events: EventItem[] = [
         notes:
           "Verify cgroups v2 mount points, kernel headers, and isolated lab directories so everyone compiles cleanly before the live walkthrough starts.",
         setupTip: "Run `stat -fc %T /sys/fs/cgroup/` and confirm it outputs `cgroup2fs`.",
+        command: "stat -fc %T /sys/fs/cgroup/ && uname -r",
       },
       {
         time: "06:00 PM",
@@ -91,6 +93,7 @@ export const events: EventItem[] = [
         notes:
           "Live terminal demonstration peeling back a container image into lower/upper overlay layers and isolating hostname, PID tree, and filesystem root.",
         setupTip: "Have `util-linux` (`unshare`, `nsenter`) and `strace` available in PATH.",
+        command: "unshare --pid --fork --mount-proc /bin/bash",
       },
       {
         time: "07:00 PM",
@@ -100,6 +103,7 @@ export const events: EventItem[] = [
         notes:
           "Step-by-step coding sprint writing a minimal Go/Rust process runner that forks with `CLONE_NEWPID | CLONE_NEWNS`, pivots root, and enforces a 64MB cgroup ceiling.",
         setupTip: "Clone the starter skeleton early: `git clone https://github.com/gdg-on-campus-rvce-demo/tiny-runtime`.",
+        command: "sudo go run ./cmd/tiny-runtime run --mem=64M /bin/sh",
       },
       {
         time: "08:00 PM",
@@ -109,6 +113,7 @@ export const events: EventItem[] = [
         notes:
           "Open troubleshooting table for kernel permission edge cases, rootless user namespaces, and next-step systems reading references.",
         setupTip: "Bring any failing `strace` logs or Dockerfile layering questions for live review.",
+        command: "strace -f -e trace=clone,mount,pivot_root ./tiny-runtime run /bin/sh",
       },
     ],
     geometryVariant: "cube",
@@ -149,6 +154,7 @@ export const events: EventItem[] = [
         notes:
           "Compare brittle unconstrained loops against bounded state machines with explicit stop conditions, schema validation, and human-in-the-loop checkpoints.",
         setupTip: "Ensure `python3 --version` (>= 3.11) or `node -v` (>= 20) runs cleanly.",
+        command: "uv venv && uv pip install pydantic httpx pytest",
       },
       {
         time: "10:50 AM",
@@ -158,6 +164,7 @@ export const events: EventItem[] = [
         notes:
           "Author typed JSON schemas for tool invocations, wire deterministic mock tools for offline testing, and cap rolling context windows without losing state.",
         setupTip: "Pre-install `uv` or `npm` so starter packages resolve fast on campus Wi-Fi.",
+        command: "python3 -m agent_lab.run --max-steps 6 --mock-tools",
       },
       {
         time: "12:00 PM",
@@ -167,6 +174,7 @@ export const events: EventItem[] = [
         notes:
           "Build a 20-case golden evaluation suite that injects malformed tool outputs and timeouts to verify graceful recovery before shipping.",
         setupTip: "Use the provided local mock replay fixture—no paid API key required for the lab.",
+        command: "pytest evals/golden_suite.py --inject-faults=timeout",
       },
       {
         time: "01:00 PM",
@@ -176,6 +184,7 @@ export const events: EventItem[] = [
         notes:
           "Open clinic reviewing student project ideas, trace logging formats, and cost/latency budgeting for capstone deployments.",
         setupTip: "Bookmark the trace-inspector template from the starter repository.",
+        command: "python3 -m agent_lab.trace --report traces/latest.jsonl",
       },
     ],
     geometryVariant: "diamond",
@@ -216,6 +225,7 @@ export const events: EventItem[] = [
         notes:
           "Pinpoint main-thread long tasks, layout thrashing, and hydration waterfalls on real student web apps using Chrome DevTools.",
         setupTip: "Open an incognito Chrome window with extensions disabled for clean traces.",
+        command: "npx lighthouse https://gdgfrontend-jet.vercel.app --view",
       },
       {
         time: "11:20 AM",
@@ -225,6 +235,7 @@ export const events: EventItem[] = [
         notes:
           "Trace how static shells stream alongside `<Suspense>` boundaries so navigation feels instant while dynamic segments resolve cleanly.",
         setupTip: "Have `node -v` (>= 20) and `npm run build` ready on the benchmark repo.",
+        command: "curl -I -s https://gdgfrontend-jet.vercel.app | grep -i cache",
       },
       {
         time: "12:15 PM",
@@ -234,6 +245,7 @@ export const events: EventItem[] = [
         notes:
           "Refactor an intentionally bloated client bundle into crisp Server Components, async LazyMotion springs, and preloaded variable fonts.",
         setupTip: "Compare `next build` route sizes before and after moving static blocks server-side.",
+        command: "ANALYZE=true npm run build",
       },
       {
         time: "01:05 PM",
@@ -243,6 +255,7 @@ export const events: EventItem[] = [
         notes:
           "Walk through the chapter's shipping checklist for INP, reduced-motion, and WCAG AA contrast across Light and Dark themes.",
         setupTip: "Export your before/after Lighthouse JSON report for reference.",
+        command: "npx lighthouse http://localhost:3000 --output=json --output-path=./vitals.json",
       },
     ],
     geometryVariant: "hex",
@@ -267,6 +280,7 @@ export const events: EventItem[] = [
     prerequisites: [
       "Open to students across all branches and experience levels",
       "Optional laptop for the collaborative prototype clinic",
+      "GitHub account ready to fork the archived starter kit",
     ],
     outcomes: [
       "Reviewed real-world frontend and backend postmortems from student projects",
@@ -282,6 +296,7 @@ export const events: EventItem[] = [
         notes:
           "Outlined the 2026–27 chapter roadmap around hands-on workshops, public starter kits, and peer code reviews.",
         setupTip: "Slides and semester roadmap are archived in the starter repository.",
+        command: "git clone https://github.com/gdg-on-campus-rvce-demo/devfest-campus-warmup",
       },
       {
         time: "10:15 AM",
@@ -291,6 +306,7 @@ export const events: EventItem[] = [
         notes:
           "Live refactoring session transforming a fragile hackathon app into an accessible, statically prerendered Next.js build.",
         setupTip: "Review the `walkthrough-diff` branch in the DevFest Warmup repo.",
+        command: "git checkout walkthrough-diff && npm run build",
       },
       {
         time: "11:15 AM",
@@ -300,6 +316,7 @@ export const events: EventItem[] = [
         notes:
           "Fast-paced demos covering contrast audits, typographic hierarchy on mobile viewports, and accessible interface motion.",
         setupTip: "Download the WCAG AA palette token reference from the recap notes.",
+        command: "npx tsc --noEmit && npm run lint",
       },
       {
         time: "12:15 PM",
@@ -309,6 +326,7 @@ export const events: EventItem[] = [
         notes:
           "Small-group Q&A tables across Web, AI/ML, Cloud, and Android tracks for students selecting winter study jams.",
         setupTip: "Browse upcoming tracks on `/events` to catch the winter labs.",
+        command: "gh repo list gdg-on-campus-rvce-demo --limit 10",
       },
     ],
     geometryVariant: "rings",
@@ -338,6 +356,7 @@ export const events: EventItem[] = [
     prerequisites: [
       "Android Studio or VS Code with Flutter SDK configured",
       "Basic understanding of Kotlin or Dart syntax",
+      "Phone or tablet emulator image ready for layout previews",
     ],
     outcomes: [
       "Built responsive single-codebase layouts adapting cleanly to compact and expanded screens",
@@ -353,6 +372,7 @@ export const events: EventItem[] = [
         notes:
           "Side-by-side comparison of Compose slot APIs, recomposition scopes, and Flutter's Element/RenderObject pipeline.",
         setupTip: "Run `flutter doctor` or sync Gradle dependencies before running the sample project.",
+        command: "flutter doctor -v && flutter pub get",
       },
       {
         time: "02:50 PM",
@@ -362,6 +382,7 @@ export const events: EventItem[] = [
         notes:
           "Implemented canonical compact-to-expanded layout switches using shared design tokens and `48dp` minimum touch targets.",
         setupTip: "Test both `375px` phone and `768px` tablet emulators from the starter workspace.",
+        command: "./gradlew :app:connectedDebugAndroidTest",
       },
       {
         time: "04:10 PM",
@@ -371,6 +392,7 @@ export const events: EventItem[] = [
         notes:
           "Profiled jank frames in Android GPU Inspector and Flutter DevTools to keep gesture transitions locked at 60fps.",
         setupTip: "Always profile in `--profile` mode rather than debug builds.",
+        command: "flutter run --profile --trace-skia",
       },
       {
         time: "05:00 PM",
@@ -380,6 +402,7 @@ export const events: EventItem[] = [
         notes:
           "Walked through student-submitted UI implementations and shared accessibility checklists for TalkBack and screen magnification.",
         setupTip: "Enable Layout Bounds in Developer Options to verify padding symmetry.",
+        command: "adb shell setprop debug.layout true",
       },
     ],
     geometryVariant: "cube",
@@ -409,6 +432,7 @@ export const events: EventItem[] = [
     prerequisites: [
       "Basic familiarity with Dockerfiles and HTTP services",
       "Modern web browser for Google Cloud Shell lab access",
+      "Optional local `kind` or `kubectl` CLI for offline replays",
     ],
     outcomes: [
       "Authored declarative Deployment, Service, and Ingress manifests from scratch",
@@ -424,6 +448,7 @@ export const events: EventItem[] = [
         notes:
           "Explained reconciliation loops, kube-scheduler placement decisions, and why declarative state beats imperative cluster commands.",
         setupTip: "Launch Google Cloud Shell in browser for pre-authenticated `kubectl`.",
+        command: "kubectl cluster-info && kubectl get nodes -o wide",
       },
       {
         time: "06:45 PM",
@@ -433,6 +458,7 @@ export const events: EventItem[] = [
         notes:
           "Applied Deployment, ClusterIP Service, and ConfigMap blueprints to ship a two-tier demo API on GKE Autopilot.",
         setupTip: "Validate manifests locally with `kubectl apply --dry-run=client -f k8s/`.",
+        command: "kubectl apply --dry-run=client -f k8s/ && kubectl apply -f k8s/",
       },
       {
         time: "07:45 PM",
@@ -442,6 +468,7 @@ export const events: EventItem[] = [
         notes:
           "Triggered an intentional failing release, watched readiness probes halt bad traffic, and executed an instant `kubectl rollout undo`.",
         setupTip: "Inspect probe failure reasons via `kubectl describe pod <name>`.",
+        command: "kubectl rollout status deploy/campus-api && kubectl rollout undo deploy/campus-api",
       },
       {
         time: "08:15 PM",
@@ -451,6 +478,7 @@ export const events: EventItem[] = [
         notes:
           "Shared self-paced Google Cloud skill badges, YAML linting hooks, and local `kind` cluster recipes for laptop practice.",
         setupTip: "Install `kind` locally to replay the manifests offline without cloud spend.",
+        command: "kind create cluster --name rvce-study-jam",
       },
     ],
     geometryVariant: "hex",

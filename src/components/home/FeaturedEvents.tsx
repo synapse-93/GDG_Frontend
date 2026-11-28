@@ -53,12 +53,12 @@ export function FeaturedEvents() {
             </Link>
           </div>
 
-          {/* Balanced 2-Column Side-by-Side Poster Grid (Zero Duplicate Hero Session) */}
+          {/* Vibrant 2-Column Side-by-Side M3 Event Poster Grid (Zero Duplicate Hero Session) */}
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
             {remainingUpcoming.map((event) => (
               <article
                 key={event.slug}
-                className="gdg-card-bevel group relative flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-ink/30 hover:shadow-[0_20px_40px_-18px_rgba(0,0,0,0.22)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="gdg-card-bevel group relative flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-ink/30 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.28)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <div className="overflow-hidden border-b border-hairline">
                   <EventPoster
@@ -70,7 +70,7 @@ export function FeaturedEvents() {
 
                 <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                   <div>
-                    <h3 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                    <h3 className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
                       <Link
                         href={`/events/${event.slug}`}
                         className="rounded transition-colors group-hover:text-gdg-blue-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"

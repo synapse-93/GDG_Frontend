@@ -23,9 +23,9 @@ export function EventCard({ event }: EventCardProps) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 360, damping: 32 }}
-      className={`gdg-card-bevel group relative flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${trackStyles.borderHover}`}
+      className={`gdg-card-bevel group relative flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${trackStyles.borderHover}`}
     >
-      {/* Generative Color-Blocked Campus Event Poster */}
+      {/* Fun Color-Blocked M3 Poster (Upcoming) or Real Campus Photo (Past Recap) */}
       <EventPoster
         event={event}
         size="card"
@@ -38,7 +38,7 @@ export function EventCard({ event }: EventCardProps) {
           layout="position"
           layoutId={`event-title-${event.slug}`}
           transition={{ type: "spring", stiffness: 380, damping: 34 }}
-          className="text-lg font-extrabold tracking-tight text-ink sm:text-xl"
+          className="font-display text-lg font-extrabold tracking-tight text-ink sm:text-xl"
         >
           <Link
             href={`/events/${event.slug}`}

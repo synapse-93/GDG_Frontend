@@ -60,3 +60,38 @@ export function getTrackAccent(track: EventTrack): AccentColor {
 export function getTrackStyles(track: EventTrack): AccentStyleSet {
   return ACCENT_STYLES[getTrackAccent(track)];
 }
+
+export const TRACK_SOLID_HEX: Record<EventTrack, string> = {
+  Cloud: "#D93025",
+  "AI / ML": "#188038",
+  Web: "#1A73E8",
+  Android: "#F9AB00",
+};
+
+export function getSessionCode(slug: string, track: EventTrack): string {
+  switch (slug) {
+    case "linux-and-systems-night":
+      return "SYS // 01";
+    case "autonomous-ai-agents-workshop":
+      return "AI // 02";
+    case "web-performance-and-edge-architecture":
+      return "WEB // 03";
+    case "devfest-campus-warmup":
+      return "DEV // 04";
+    case "flutter-and-compose-ui-lab":
+      return "MOB // 05";
+    case "cloud-study-jam-kubernetes-on-gcp":
+      return "CLD // 06";
+    default:
+      switch (track) {
+        case "Cloud":
+          return "SYS // 01";
+        case "AI / ML":
+          return "AI // 02";
+        case "Web":
+          return "WEB // 03";
+        case "Android":
+          return "MOB // 04";
+      }
+  }
+}
