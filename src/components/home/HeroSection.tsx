@@ -110,7 +110,7 @@ export function HeroSection() {
           }}
           className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
-          {/* Left (5 cols): Vibrant Material 3 Next Session Poster Card + Large EventArtwork + Live Countdown */}
+          {/* Left (4 cols): Compact Material 3 Next Session Card + Tux-Bot + Live Countdown */}
           {nextEvent && (
             <Link
               href={`/events/${nextEvent.slug}`}
@@ -120,7 +120,7 @@ export function HeroSection() {
                   "radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px)",
                 backgroundSize: "16px 16px",
               }}
-              className="gdg-card-bevel gdg-spotlight group relative flex min-h-[296px] flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-[#C5221F] p-5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] lg:col-span-5 lg:h-[305px]"
+              className="gdg-card-bevel gdg-spotlight group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-black/10 bg-[#C5221F] p-5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.3)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] lg:col-span-4 lg:self-center"
             >
               {/* Soft Ambient Corner Warmth (No Cluttered Giant Shapes) */}
               <div
@@ -147,32 +147,34 @@ export function HeroSection() {
                 </span>
               </div>
 
-              {/* Expressive M3 Tux-Bot Anchored Cleanly on Right Side */}
-              <div className="relative z-10 my-1 flex justify-end sm:absolute sm:top-1/2 sm:right-6 sm:my-0 sm:-translate-y-1/2">
-                <EventArtwork
-                  slug={nextEvent.slug}
-                  className="h-28 w-28 sm:h-32 sm:w-32"
-                />
-              </div>
+              {/* Compact Event Info + Tux-Bot + Live Countdown */}
+              <div className="relative z-10">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-xl font-bold leading-snug tracking-tight text-white sm:text-2xl">
+                      {nextEvent.title}
+                    </h2>
+                    <p className="mt-1 flex flex-col gap-0.5 font-mono text-xs text-[#FDE5E3]">
+                      <span>{nextEvent.venue}</span>
+                      <span className="whitespace-nowrap tabular-nums">
+                        {nextEvent.timeDisplay}
+                      </span>
+                    </p>
+                  </div>
 
-              {/* Bottom-Left Event Info + Static Tabular Countdown */}
-              <div className="relative z-10 mt-auto max-w-[290px] sm:max-w-[320px]">
-                <h2 className="text-2xl font-bold tracking-tight text-white sm:text-[1.7rem]">
-                  {nextEvent.title}
-                </h2>
-                <p className="mt-1 flex flex-col gap-0.5 font-mono text-xs text-[#FDE5E3]">
-                  <span>{nextEvent.venue}</span>
-                  <span className="whitespace-nowrap tabular-nums">
-                    {nextEvent.timeDisplay}
-                  </span>
-                </p>
+                  <EventArtwork
+                    slug={nextEvent.slug}
+                    className="w-20 h-20"
+                  />
+                </div>
+
                 <CountdownTimer event={nextEvent} variant="overlay" />
               </div>
             </Link>
           )}
 
-          {/* Center (5 cols): Fanned 3D Track Deck + Compact BendingIndicator */}
-          <div className="min-w-0 lg:col-span-5 lg:h-[305px]">
+          {/* Center (6 cols): Fanned 3D Track Deck + Compact BendingIndicator */}
+          <div className="min-w-0 lg:col-span-6 lg:h-[305px]">
             <HeroTrackPlayground />
           </div>
 
