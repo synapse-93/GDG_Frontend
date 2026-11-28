@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, RotateCcw, SearchX } from "lucide-react";
-import { MemberSheet } from "@/components/team/MemberSheet";
 import { TeamCard } from "@/components/team/TeamCard";
 import {
   TeamFilters,
@@ -44,14 +43,6 @@ function matchesTeamSearch(member: TeamMember, normalized: string): boolean {
   return searchable.includes(normalized);
 }
 
-function chunkIntoRows<T>(items: T[], size: number): T[][] {
-  const rows: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    rows.push(items.slice(i, i + size));
-  }
-  return rows;
-}
-
 const FOUR_COL_TILTS = [-2, 1.5, -1.5, 2] as const;
 const TWO_COL_TILTS = [-1.8, 1.8] as const;
 
@@ -66,14 +57,18 @@ interface HangingLanyardRowProps {
   members: TeamMember[];
   variant: "leadership" | "vertical";
   columns: 1 | 2 | 3 | 4;
-  onSelect: (member: TeamMember) => void;
+  flippedSlugs: ReadonlySet<string>;
+  highlightedSlug: string | null;
+  onToggleFlip: (slug: string) => void;
 }
 
 function HangingLanyardRow({
   members,
   variant,
   columns,
-  onSelect,
+  flippedSlugs,
+  highlightedSlug,
+  onToggleFlip,
 }: HangingLanyardRowProps) {
   const gridColsClass =
     columns === 1
@@ -119,7 +114,9 @@ function HangingLanyardRow({
                 variant={variant}
                 mode="hanging"
                 restTilt={restTilt}
-                onSelect={onSelect}
+                isFlipped={flippedSlugs.has(member.slug)}
+                isHighlighted={highlightedSlug === member.slug}
+                onToggleFlip={onToggleFlip}
               />
             </div>
           );
@@ -132,13 +129,17 @@ function HangingLanyardRow({
 interface MobileSwipeCarouselProps {
   members: TeamMember[];
   variant: "leadership" | "vertical";
-  onSelect: (member: TeamMember) => void;
+  flippedSlugs: ReadonlySet<string>;
+  highlightedSlug: string | null;
+  onToggleFlip: (slug: string) => void;
 }
 
 function MobileSwipeCarousel({
   members,
   variant,
-  onSelect,
+  flippedSlugs,
+  highlightedSlug,
+  onToggleFlip,
 }: MobileSwipeCarouselProps) {
   return (
     <div className="-mx-4 px-4 lg:hidden">
@@ -149,7 +150,9 @@ function MobileSwipeCarousel({
             member={member}
             variant={variant}
             mode="carousel"
-            onSelect={onSelect}
+            isFlipped={flippedSlugs.has(member.slug)}
+            isHighlighted={highlightedSlug === member.slug}
+            onToggleFlip={onToggleFlip}
           />
         ))}
       </div>
@@ -169,8 +172,13 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
     searchParams.get("member") ?? searchParams.get("builder");
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [userFlippedSlugs, setUserFlippedSlugs] = useState<string[]>([]);
+  const [dismissedUrlSlug, setDismissedUrlSlug] = useState<string | null>(null);
+  const [expiredHighlightSlug, setExpiredHighlightSlug] = useState<
+    string | null
+  >(null);
 
-  const activeMember = useMemo(() => {
+  const deepLinkedMember = useMemo(() => {
     if (!urlMemberSlug) return null;
     return (
       members.find(
@@ -179,38 +187,91 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
     );
   }, [members, urlMemberSlug]);
 
+  const flippedSlugs = useMemo(() => {
+    const next = new Set(userFlippedSlugs);
+    if (deepLinkedMember && dismissedUrlSlug !== deepLinkedMember.slug) {
+      next.add(deepLinkedMember.slug);
+    }
+    return next;
+  }, [userFlippedSlugs, deepLinkedMember, dismissedUrlSlug]);
+
+  const highlightedSlug =
+    deepLinkedMember && expiredHighlightSlug !== deepLinkedMember.slug
+      ? deepLinkedMember.slug
+      : null;
+
+  // When arriving via /team?member=<slug>, scroll to that card and clear highlight after a moment
+  useEffect(() => {
+    if (!deepLinkedMember) return;
+    const slug = deepLinkedMember.slug;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const scrollTimer = window.setTimeout(() => {
+      const candidates = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          `[data-member-slug="${CSS.escape(slug)}"]`
+        )
+      );
+      const visibleTarget = candidates.find((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      });
+      visibleTarget?.scrollIntoView({
+        behavior: prefersReducedMotion ? "instant" : "smooth",
+        block: "center",
+        inline: "center",
+      });
+    }, 120);
+
+    const highlightTimer = window.setTimeout(() => {
+      setExpiredHighlightSlug(slug);
+    }, 2600);
+
+    return () => {
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(highlightTimer);
+    };
+  }, [deepLinkedMember]);
+
   const syncUrl = useCallback(
-    (nextVertical: VerticalFilter, nextMemberSlug: string | null) => {
+    (nextVertical: VerticalFilter) => {
       const params = new URLSearchParams();
       if (nextVertical !== "All") params.set("track", nextVertical);
-      if (nextMemberSlug) params.set("member", nextMemberSlug);
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
     [pathname, router]
   );
 
-  const handleCloseSheet = useCallback(() => {
-    syncUrl(selectedVertical, null);
-  }, [selectedVertical, syncUrl]);
-
   const handleSelectVertical = useCallback(
     (next: VerticalFilter) => {
-      syncUrl(next, null);
+      syncUrl(next);
     },
     [syncUrl]
   );
 
-  const handleOpenMember = useCallback(
-    (member: TeamMember) => {
-      syncUrl(selectedVertical, member.slug);
+  const handleToggleFlip = useCallback(
+    (slug: string) => {
+      if (deepLinkedMember?.slug === slug && dismissedUrlSlug !== slug) {
+        setDismissedUrlSlug(slug);
+        setUserFlippedSlugs((prev) => prev.filter((item) => item !== slug));
+        return;
+      }
+      setUserFlippedSlugs((prev) =>
+        prev.includes(slug)
+          ? prev.filter((item) => item !== slug)
+          : [...prev, slug]
+      );
     },
-    [selectedVertical, syncUrl]
+    [deepLinkedMember, dismissedUrlSlug]
   );
 
   const handleReset = useCallback(() => {
     setSearchQuery("");
-    syncUrl("All", null);
+    syncUrl("All");
   }, [syncUrl]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -224,25 +285,13 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
     });
   }, [members, selectedVertical, normalizedQuery]);
 
-  const coreLeads = useMemo(
-    () =>
-      filteredMembers.filter((member) => member.vertical === "Lead & Core"),
+  const coreTeam = useMemo(
+    () => filteredMembers.filter((member) => member.tier === "core"),
     [filteredMembers]
   );
 
-  const verticalLeads = useMemo(
-    () =>
-      filteredMembers.filter((member) => member.vertical !== "Lead & Core"),
-    [filteredMembers]
-  );
-
-  const verticalRows = useMemo(
-    () => chunkIntoRows(verticalLeads, 4),
-    [verticalLeads]
-  );
-
-  const filteredRows = useMemo(
-    () => chunkIntoRows(filteredMembers, 4),
+  const jctTeam = useMemo(
+    () => filteredMembers.filter((member) => member.tier === "jct"),
     [filteredMembers]
   );
 
@@ -284,24 +333,21 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
         </div>
       ) : showTwoTierSplit ? (
         <div className="space-y-8 lg:space-y-12">
-          {/* Tier 1: Chapter Leadership & Operations — Above the Fold on Desktop */}
+          {/* Tier 1: Core Team (2 Organizers) */}
           <section
-            aria-labelledby="leadership-heading"
+            aria-labelledby="core-team-heading"
             className="space-y-2.5 lg:space-y-2"
           >
             <div className="flex items-baseline justify-between gap-2">
               <h2
-                id="leadership-heading"
+                id="core-team-heading"
                 className="text-lg font-extrabold tracking-tight text-ink sm:text-xl"
               >
-                <KineticText
-                  text="Chapter Leadership & Operations"
-                  mode="mount"
-                />
+                <KineticText text="Core Team" mode="mount" />
               </h2>
               <div className="flex shrink-0 items-center gap-2">
                 <span className="hidden whitespace-nowrap font-mono text-xs text-ink-muted lg:inline">
-                  {`${coreLeads.length} organizers · Click any badge to flip`}
+                  {`${coreTeam.length} organizers · Click any badge to flip`}
                 </span>
                 <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[11px] font-medium text-ink-muted lg:hidden">
                   <span>Swipe</span>
@@ -310,40 +356,42 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
               </div>
             </div>
 
-            {/* Mobile Swipeable 3D-Flip Carousel */}
             <MobileSwipeCarousel
-              members={coreLeads}
+              members={coreTeam}
               variant="leadership"
-              onSelect={handleOpenMember}
+              flippedSlugs={flippedSlugs}
+              highlightedSlug={highlightedSlug}
+              onToggleFlip={handleToggleFlip}
             />
 
-            {/* Desktop Hanging Lanyard Row */}
             <div className="hidden lg:block">
               <HangingLanyardRow
-                members={coreLeads}
+                members={coreTeam}
                 variant="leadership"
                 columns={2}
-                onSelect={handleOpenMember}
+                flippedSlugs={flippedSlugs}
+                highlightedSlug={highlightedSlug}
+                onToggleFlip={handleToggleFlip}
               />
             </div>
           </section>
 
-          {/* Tier 2: Technical Vertical Leads & Maintainers */}
+          {/* Tier 2: Junior Core Team · JCT (4 Track Leads — 1 per track) */}
           <ScrollStage>
             <section
-              aria-labelledby="verticals-heading"
+              aria-labelledby="jct-team-heading"
               className="space-y-2.5 lg:space-y-3"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <h2
-                  id="verticals-heading"
+                  id="jct-team-heading"
                   className="text-lg font-extrabold tracking-tight text-ink sm:text-xl"
                 >
-                  <KineticText text="Technical Vertical Leads & Maintainers" />
+                  <KineticText text="Junior Core Team · JCT" />
                 </h2>
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="hidden whitespace-nowrap font-mono text-xs text-ink-muted lg:inline">
-                    {`${verticalLeads.length} leads`}
+                    {`${jctTeam.length} track leads · 1 per vertical`}
                   </span>
                   <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono text-[11px] font-medium text-ink-muted lg:hidden">
                     <span>Swipe</span>
@@ -352,24 +400,23 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
                 </div>
               </div>
 
-              {/* Mobile Swipeable 3D-Flip Carousel */}
               <MobileSwipeCarousel
-                members={verticalLeads}
+                members={jctTeam}
                 variant="vertical"
-                onSelect={handleOpenMember}
+                flippedSlugs={flippedSlugs}
+                highlightedSlug={highlightedSlug}
+                onToggleFlip={handleToggleFlip}
               />
 
-              {/* Desktop Hanging Lanyard 4-Column Rows */}
-              <div className="hidden space-y-10 lg:block">
-                {verticalRows.map((row, rowIdx) => (
-                  <HangingLanyardRow
-                    key={`vertical-row-${rowIdx}`}
-                    members={row}
-                    variant="vertical"
-                    columns={Math.min(row.length, 4) as 1 | 2 | 3 | 4}
-                    onSelect={handleOpenMember}
-                  />
-                ))}
+              <div className="hidden lg:block">
+                <HangingLanyardRow
+                  members={jctTeam}
+                  variant="vertical"
+                  columns={4}
+                  flippedSlugs={flippedSlugs}
+                  highlightedSlug={highlightedSlug}
+                  onToggleFlip={handleToggleFlip}
+                />
               </div>
             </section>
           </ScrollStage>
@@ -393,25 +440,23 @@ export function TeamDirectory({ members }: TeamDirectoryProps) {
           <MobileSwipeCarousel
             members={filteredMembers}
             variant="vertical"
-            onSelect={handleOpenMember}
+            flippedSlugs={flippedSlugs}
+            highlightedSlug={highlightedSlug}
+            onToggleFlip={handleToggleFlip}
           />
 
-          <div className="hidden space-y-10 lg:block">
-            {filteredRows.map((row, rowIdx) => (
-              <HangingLanyardRow
-                key={`filtered-row-${rowIdx}`}
-                members={row}
-                variant={row.length <= 2 ? "leadership" : "vertical"}
-                columns={Math.min(row.length, 4) as 1 | 2 | 3 | 4}
-                onSelect={handleOpenMember}
-              />
-            ))}
+          <div className="hidden lg:block">
+            <HangingLanyardRow
+              members={filteredMembers}
+              variant={filteredMembers.length <= 2 ? "leadership" : "vertical"}
+              columns={Math.min(filteredMembers.length, 4) as 1 | 2 | 3 | 4}
+              flippedSlugs={flippedSlugs}
+              highlightedSlug={highlightedSlug}
+              onToggleFlip={handleToggleFlip}
+            />
           </div>
         </section>
       )}
-
-      {/* Responsive Gesture-Driven Member Profile Sheet */}
-      <MemberSheet member={activeMember} onClose={handleCloseSheet} />
     </div>
   );
 }

@@ -10,7 +10,7 @@ import {
   Smartphone,
   Terminal,
 } from "lucide-react";
-import type { PortraitMotif } from "@/data/team";
+import type { PortraitMask, PortraitMotif } from "@/data/team";
 import type { AccentColor } from "@/lib/accents";
 
 export interface CredentialMeta {
@@ -46,9 +46,9 @@ const MOTIF_CREDENTIAL: Record<PortraitMotif, CredentialMeta> = {
     trackShort: "AND",
   },
   nodes: {
-    passNumber: "05",
+    passNumber: "04",
     roleCode: "AI",
-    passLabel: "05 // AI",
+    passLabel: "04 // AI",
     trackShort: "AI",
   },
   wave: {
@@ -58,9 +58,9 @@ const MOTIF_CREDENTIAL: Record<PortraitMotif, CredentialMeta> = {
     trackShort: "ML",
   },
   terminal: {
-    passNumber: "07",
+    passNumber: "05",
     roleCode: "CLD",
-    passLabel: "07 // CLD",
+    passLabel: "05 // CLD",
     trackShort: "CLD",
   },
   mesh: {
@@ -70,9 +70,9 @@ const MOTIF_CREDENTIAL: Record<PortraitMotif, CredentialMeta> = {
     trackShort: "INF",
   },
   compass: {
-    passNumber: "09",
+    passNumber: "06",
     roleCode: "UX",
-    passLabel: "09 // UX",
+    passLabel: "06 // UX",
     trackShort: "DES",
   },
   kinetic: {
@@ -141,15 +141,14 @@ const ACCENT_ICON_INK: Record<AccentColor, string> = {
 interface BuilderPortraitProps {
   name: string;
   accentColor: AccentColor;
+  mask?: PortraitMask;
   motif: PortraitMotif;
   imagePath?: string;
   size?: "compact" | "card" | "sheet";
 }
 
 /**
- * Editorial RVCE Event-Pass Monogram & Credential Tile.
- * Replaces cartoon mascots with crisp typographic pass codes, geometric track
- * glyphs, and high-contrast 1px borders.
+ * Editorial RVCE Event-Pass Monogram & Credential Tile (zero cartoon faces or glow).
  */
 export function BuilderPortrait({
   name,

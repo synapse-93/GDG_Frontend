@@ -11,11 +11,11 @@ export default function NotFound() {
         </div>
 
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-ink text-balance sm:text-4xl">
-          That almanac page does not exist.
+          Page not found.
         </h1>
         <p className="mt-3 text-base leading-relaxed text-ink-muted text-pretty">
-          The session or route you requested could not be located. Return to
-          the studio home or browse the full campus events calendar.
+          The session or route you requested could not be found. Return to the
+          chapter home or browse the full campus events calendar.
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

@@ -252,8 +252,8 @@ export function EventsExplorer({ events }: EventsExplorerProps) {
     <div className="space-y-5 sm:space-y-7">
       {/* Compact 2-Row Mobile Utility Bar / Full Desktop Toolbar */}
       <div className="space-y-3 border-b border-hairline pb-4 sm:space-y-4 sm:pb-5">
-        {/* Row 1: Search Input + Compact Posters/Schedule Toggle on same line on mobile */}
-        <div className="flex items-center gap-2 lg:justify-between lg:gap-3">
+        {/* Row 1: Search Input + Full-Width Mobile Posters/Schedule Toggle (single row on sm+) */}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center lg:justify-between lg:gap-3">
           <div className="group relative min-w-0 flex-1 rounded-lg border border-hairline bg-surface transition-[border-color,box-shadow] duration-200 focus-within:border-gdg-blue/70 focus-within:ring-2 focus-within:ring-[#4285F4]/20 lg:max-w-md">
             <label htmlFor="events-search-input" className="sr-only">
               Search events by title, topic, or speaker
@@ -302,7 +302,7 @@ export function EventsExplorer({ events }: EventsExplorerProps) {
             </AnimatePresence>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex w-full shrink-0 items-center gap-3 sm:w-auto">
             {/* Desktop Segmented Status Toggle (mobile status chips sit in Row 2 horizontal strip) */}
             <div
               role="group"
@@ -329,25 +329,25 @@ export function EventsExplorer({ events }: EventsExplorerProps) {
               })}
             </div>
 
-            {/* Posters / Schedule View Switcher (compact icons on < sm, labeled on sm+) */}
+            {/* Posters / Schedule View Switcher (full-width 2-col on mobile, compact inline on sm+) */}
             <div
               role="group"
               aria-label="Choose events display layout"
-              className="inline-flex rounded-lg border border-hairline bg-surface p-1"
+              className="grid w-full grid-cols-2 rounded-lg border border-hairline bg-surface p-1 sm:inline-flex sm:w-auto"
             >
               <button
                 type="button"
                 aria-pressed={viewMode === "posters"}
                 aria-label="Posters grid view"
                 onClick={() => updateView("posters")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:px-3 sm:py-2 ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] ${
                   viewMode === "posters"
                     ? "bg-ink text-canvas"
                     : "text-ink-muted hover:bg-surface-muted hover:text-ink"
                 }`}
               >
-                <LayoutGrid className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Posters</span>
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Posters</span>
                 <kbd
                   aria-hidden="true"
                   className={`ml-0.5 hidden rounded border px-1 py-0 text-[11px] lg:inline ${
@@ -364,14 +364,14 @@ export function EventsExplorer({ events }: EventsExplorerProps) {
                 aria-pressed={viewMode === "schedule"}
                 aria-label="Schedule list view"
                 onClick={() => updateView("schedule")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:px-3 sm:py-2 ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 font-mono text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] ${
                   viewMode === "schedule"
                     ? "bg-ink text-canvas"
                     : "text-ink-muted hover:bg-surface-muted hover:text-ink"
                 }`}
               >
-                <List className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Schedule</span>
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Schedule</span>
                 <kbd
                   aria-hidden="true"
                   className={`ml-0.5 hidden rounded border px-1 py-0 text-[11px] lg:inline ${

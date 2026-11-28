@@ -23,7 +23,7 @@ export function EventCard({ event }: EventCardProps) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 360, damping: 32 }}
-      className={`gdg-card-bevel group relative flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-colors ${trackStyles.borderHover}`}
+      className={`gdg-card-bevel group relative flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.32)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${trackStyles.borderHover}`}
     >
       {/* Generative Color-Blocked Campus Event Poster */}
       <EventPoster

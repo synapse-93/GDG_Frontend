@@ -22,6 +22,7 @@ import {
   MobileEventActionButtons,
 } from "@/components/events/EventUtilities";
 import { GridCrosshairs } from "@/components/ui/GridCrosshairs";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ScrollStage } from "@/components/ui/ScrollStage";
 import { events, getEventBySlug, getUpcomingEvents } from "@/data/events";
 import { getTrackStyles } from "@/lib/accents";
@@ -58,7 +59,7 @@ function EventDetailFallback() {
   return (
     <div className="bg-canvas pb-24 lg:pb-20">
       <section className="border-b border-hairline bg-canvas py-10 sm:py-14">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 xl:px-12">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
           <div className="h-6 w-32 rounded bg-surface-muted" />
           <div className="mt-6 h-56 w-full rounded-2xl bg-surface-muted" />
         </div>
@@ -97,7 +98,7 @@ async function EventDetailContent({ params }: EventDetailPageProps) {
     <div className="bg-canvas pb-28 lg:pb-20">
       {/* Full-Bleed Campus Poster Masthead */}
       <section className="relative border-b border-hairline bg-canvas pt-3 pb-6 sm:pt-8 sm:pb-12">
-        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10 xl:px-12">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-10">
           <Link
             href="/events"
             className="-ml-2 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 py-2 font-mono text-xs font-semibold text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:min-h-[44px]"
@@ -125,34 +126,36 @@ async function EventDetailContent({ params }: EventDetailPageProps) {
 
             {/* Clickable Speaker Chips -> /team?member=<memberSlug> */}
             {uniqueSpeakers.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="flex flex-col gap-2 pt-0.5 sm:flex-row sm:flex-wrap sm:items-center">
                 <span className="font-mono text-xs font-semibold text-ink-muted">
                   Speakers:
                 </span>
-                {uniqueSpeakers.map((speaker) => (
-                  <Link
-                    key={speaker.memberSlug}
-                    href={`/team?member=${encodeURIComponent(
-                      speaker.memberSlug
-                    )}`}
-                    className="group inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-hairline bg-surface px-2.5 py-1 font-mono text-xs font-semibold text-ink transition-colors hover:border-gdg-blue/60 hover:text-gdg-blue-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:min-h-[34px] sm:px-3"
-                  >
-                    <User
-                      className="h-3.5 w-3.5 text-gdg-blue"
-                      aria-hidden="true"
-                    />
-                    <span>{speaker.name}</span>
-                    <ArrowRight
-                      className="h-3 w-3 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  {uniqueSpeakers.map((speaker) => (
+                    <Link
+                      key={speaker.memberSlug}
+                      href={`/team?member=${encodeURIComponent(
+                        speaker.memberSlug
+                      )}`}
+                      className="group inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-hairline bg-surface px-2.5 py-1 font-mono text-xs font-semibold text-ink transition-colors hover:border-gdg-blue/60 hover:text-gdg-blue-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:min-h-[34px] sm:px-3"
+                    >
+                      <User
+                        className="h-3.5 w-3.5 text-gdg-blue"
+                        aria-hidden="true"
+                      />
+                      <span>{speaker.name}</span>
+                      <ArrowRight
+                        className="h-3 w-3 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
 
-            {/* Compact 2-Column Mobile Quick-Facts Strip (visible in first screen on < lg) */}
-            <dl className="grid grid-cols-2 gap-2.5 rounded-2xl border border-hairline bg-surface p-3.5 font-mono text-xs lg:hidden">
+            {/* Compact Mobile Quick-Facts Strip (zero mid-word truncation on 390px) */}
+            <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-hairline bg-surface p-3.5 font-mono text-xs lg:hidden">
               <div className="flex items-start gap-2">
                 <Calendar
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gdg-blue"
@@ -160,19 +163,29 @@ async function EventDetailContent({ params }: EventDetailPageProps) {
                 />
                 <div className="min-w-0">
                   <dt className="text-[11px] text-ink-muted">Date</dt>
-                  <dd className="truncate font-semibold tabular-nums text-ink">
+                  <dd className="font-semibold tabular-nums text-ink">
                     {event.dateDisplay}
                   </dd>
                 </div>
               </div>
               <div className="flex items-start gap-2">
+                <Monitor
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <dt className="text-[11px] text-ink-muted">Mode</dt>
+                  <dd className="font-semibold text-ink">{event.mode}</dd>
+                </div>
+              </div>
+              <div className="col-span-2 flex items-start gap-2 border-t border-hairline pt-2.5">
                 <Clock
                   className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gdg-green"
                   aria-hidden="true"
                 />
                 <div className="min-w-0">
                   <dt className="text-[11px] text-ink-muted">Time</dt>
-                  <dd className="truncate font-semibold tabular-nums text-ink">
+                  <dd className="font-semibold tabular-nums text-ink">
                     {event.timeDisplay}
                   </dd>
                 </div>
@@ -184,9 +197,7 @@ async function EventDetailContent({ params }: EventDetailPageProps) {
                 />
                 <div className="min-w-0">
                   <dt className="text-[11px] text-ink-muted">Venue</dt>
-                  <dd className="truncate font-semibold text-ink">
-                    {event.venue} &middot; {event.mode}
-                  </dd>
+                  <dd className="font-semibold text-ink">{event.venue}</dd>
                 </div>
               </div>
             </dl>
@@ -196,7 +207,7 @@ async function EventDetailContent({ params }: EventDetailPageProps) {
       </section>
 
       {/* Main Reading Column + Sticky Action Rail */}
-      <div className="mx-auto mt-8 max-w-[1400px] px-5 sm:px-8 lg:mt-12 lg:px-10 xl:px-12">
+      <div className="mx-auto mt-8 max-w-[1440px] px-5 sm:px-8 lg:mt-12 lg:px-10">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Calm Reading Column (8 cols) */}
           <div className="space-y-12 lg:col-span-8">
@@ -318,17 +329,19 @@ async function EventDetailContent({ params }: EventDetailPageProps) {
           >
             <div className="gdg-card-bevel rounded-xl border border-hairline bg-surface p-6">
               {/* Primary Register CTA at Top */}
-              <a
-                href={event.registrationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white transition-spring hover:-translate-y-0.5 hover:bg-[#1557B0] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] dark:bg-[#669DF6] dark:text-[#0C0F14] dark:hover:bg-[#8AB4F8]"
-              >
-                <span>
-                  {isUpcoming ? "Register for Session" : "View Recap & Slides"}
-                </span>
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
+              <MagneticButton className="w-full">
+                <a
+                  href={event.registrationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white transition-spring hover:-translate-y-0.5 hover:bg-[#1557B0] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] dark:bg-[#669DF6] dark:text-[#0C0F14] dark:hover:bg-[#8AB4F8]"
+                >
+                  <span>
+                    {isUpcoming ? "Register for Session" : "View Recap & Slides"}
+                  </span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </MagneticButton>
 
               <h2 className="mt-5 text-base font-extrabold text-ink">
                 Session Logistics

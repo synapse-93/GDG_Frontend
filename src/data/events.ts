@@ -86,8 +86,8 @@ export const events: EventItem[] = [
       {
         time: "06:00 PM",
         title: "Demystifying Namespaces, chroot & OverlayFS",
-        speaker: "Aditya Kulkarni",
-        memberSlug: "aditya-kulkarni",
+        speaker: "Pranav Reddy",
+        memberSlug: "pranav-reddy",
         notes:
           "Live terminal demonstration peeling back a container image into lower/upper overlay layers and isolating hostname, PID tree, and filesystem root.",
         setupTip: "Have `util-linux` (`unshare`, `nsenter`) and `strace` available in PATH.",
@@ -153,8 +153,8 @@ export const events: EventItem[] = [
       {
         time: "10:50 AM",
         title: "Workshop Part 1: Structured Tool Contracts & Memory State",
-        speaker: "Nikhil Menon",
-        memberSlug: "nikhil-menon",
+        speaker: "Pranav Reddy",
+        memberSlug: "pranav-reddy",
         notes:
           "Author typed JSON schemas for tool invocations, wire deterministic mock tools for offline testing, and cap rolling context windows without losing state.",
         setupTip: "Pre-install `uv` or `npm` so starter packages resolve fast on campus Wi-Fi.",
@@ -171,8 +171,8 @@ export const events: EventItem[] = [
       {
         time: "01:00 PM",
         title: "Architecture Q&A & Starter Repo Walkthrough",
-        speaker: "Nikhil Menon",
-        memberSlug: "nikhil-menon",
+        speaker: "Pranav Reddy",
+        memberSlug: "pranav-reddy",
         notes:
           "Open clinic reviewing student project ideas, trace logging formats, and cost/latency budgeting for capstone deployments.",
         setupTip: "Bookmark the trace-inspector template from the starter repository.",
@@ -220,8 +220,8 @@ export const events: EventItem[] = [
       {
         time: "11:20 AM",
         title: "Streaming HTML, Partial Prerendering & Edge Caching",
-        speaker: "Siddharth Rao",
-        memberSlug: "siddharth-rao",
+        speaker: "Meera Nair",
+        memberSlug: "meera-nair",
         notes:
           "Trace how static shells stream alongside `<Suspense>` boundaries so navigation feels instant while dynamic segments resolve cleanly.",
         setupTip: "Have `node -v` (>= 20) and `npm run build` ready on the benchmark repo.",
@@ -238,8 +238,8 @@ export const events: EventItem[] = [
       {
         time: "01:05 PM",
         title: "Open Checklist Review & Take-Home Benchmarks",
-        speaker: "Siddharth Rao",
-        memberSlug: "siddharth-rao",
+        speaker: "Meera Nair",
+        memberSlug: "meera-nair",
         notes:
           "Walk through the chapter's shipping checklist for INP, reduced-motion, and WCAG AA contrast across Light and Dark themes.",
         setupTip: "Export your before/after Lighthouse JSON report for reference.",
@@ -313,7 +313,7 @@ export const events: EventItem[] = [
     ],
     geometryVariant: "rings",
     recapImage: {
-      src: "/images/events/past-1.jpg",
+      src: "/images/campus/recap-1.jpg",
       alt: "Students seated in an auditorium listening to live code walkthroughs during DevFest Campus Warmup",
       credit: "Teemu Paananen / Unsplash",
     },
@@ -348,8 +348,8 @@ export const events: EventItem[] = [
       {
         time: "02:00 PM",
         title: "Declarative Mental Models: Compose vs. Flutter Widget Trees",
-        speaker: "Varun Hegde",
-        memberSlug: "varun-hegde",
+        speaker: "Meera Nair",
+        memberSlug: "meera-nair",
         notes:
           "Side-by-side comparison of Compose slot APIs, recomposition scopes, and Flutter's Element/RenderObject pipeline.",
         setupTip: "Run `flutter doctor` or sync Gradle dependencies before running the sample project.",
@@ -357,8 +357,8 @@ export const events: EventItem[] = [
       {
         time: "02:50 PM",
         title: "Hands-On Lab: Adaptive Navigation & State Hoisting",
-        speaker: "Meera Nair",
-        memberSlug: "meera-nair",
+        speaker: "Sneha Joshi",
+        memberSlug: "sneha-joshi",
         notes:
           "Implemented canonical compact-to-expanded layout switches using shared design tokens and `48dp` minimum touch targets.",
         setupTip: "Test both `375px` phone and `768px` tablet emulators from the starter workspace.",
@@ -366,8 +366,8 @@ export const events: EventItem[] = [
       {
         time: "04:10 PM",
         title: "Motion Choreography & Frame-Budget Profiling",
-        speaker: "Varun Hegde",
-        memberSlug: "varun-hegde",
+        speaker: "Meera Nair",
+        memberSlug: "meera-nair",
         notes:
           "Profiled jank frames in Android GPU Inspector and Flutter DevTools to keep gesture transitions locked at 60fps.",
         setupTip: "Always profile in `--profile` mode rather than debug builds.",
@@ -375,8 +375,8 @@ export const events: EventItem[] = [
       {
         time: "05:00 PM",
         title: "Code Review Showcase & Closing Notes",
-        speaker: "Meera Nair",
-        memberSlug: "meera-nair",
+        speaker: "Sneha Joshi",
+        memberSlug: "sneha-joshi",
         notes:
           "Walked through student-submitted UI implementations and shared accessibility checklists for TalkBack and screen magnification.",
         setupTip: "Enable Layout Bounds in Developer Options to verify padding symmetry.",
@@ -384,7 +384,7 @@ export const events: EventItem[] = [
     ],
     geometryVariant: "cube",
     recapImage: {
-      src: "/images/events/past-2.jpg",
+      src: "/images/campus/recap-2.jpg",
       alt: "Two developers pair-programming side by side at a dual-screen workstation during the Flutter and Compose UI Lab",
       credit: "NESA by Makers / Unsplash",
     },
@@ -428,8 +428,8 @@ export const events: EventItem[] = [
       {
         time: "06:45 PM",
         title: "Guided Lab: Deploying Multi-Service Apps on GKE Autopilot",
-        speaker: "Aditya Kulkarni",
-        memberSlug: "aditya-kulkarni",
+        speaker: "Pranav Reddy",
+        memberSlug: "pranav-reddy",
         notes:
           "Applied Deployment, ClusterIP Service, and ConfigMap blueprints to ship a two-tier demo API on GKE Autopilot.",
         setupTip: "Validate manifests locally with `kubectl apply --dry-run=client -f k8s/`.",
@@ -446,8 +446,8 @@ export const events: EventItem[] = [
       {
         time: "08:15 PM",
         title: "Study Path Resources & Q&A",
-        speaker: "Aditya Kulkarni",
-        memberSlug: "aditya-kulkarni",
+        speaker: "Pranav Reddy",
+        memberSlug: "pranav-reddy",
         notes:
           "Shared self-paced Google Cloud skill badges, YAML linting hooks, and local `kind` cluster recipes for laptop practice.",
         setupTip: "Install `kind` locally to replay the manifests offline without cloud spend.",
@@ -455,7 +455,7 @@ export const events: EventItem[] = [
     ],
     geometryVariant: "hex",
     recapImage: {
-      src: "/images/events/past-3.jpg",
+      src: "/images/campus/recap-3.jpg",
       alt: "Group of student developers collaborating with laptops around a table during the Cloud Study Jam on Kubernetes",
       credit: "Annie Spratt / Unsplash",
     },

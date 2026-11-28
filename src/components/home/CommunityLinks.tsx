@@ -40,10 +40,10 @@ export function CommunityLinks() {
   return (
     <section
       aria-labelledby="community-links-heading"
-      className="bg-canvas py-10 sm:py-16 lg:py-24"
+      className="bg-canvas py-10 lg:py-16"
     >
       <ScrollStage className="w-full">
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-10 xl:px-12">
+        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10">
           <div className="grid grid-cols-1 gap-6 md:gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Editorial Column (4 cols) */}
             <div className="lg:col-span-4">

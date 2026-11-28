@@ -18,7 +18,7 @@ Open the [live demo](https://gdgfrontend-jet.vercel.app) and try these interacti
 - **Interactive Track Deck & Fluid Rail:** Move your pointer along the vertical track rail next to the fanned 3D card deck (`Web`, `AI / ML`, `Cloud`, `Android`)—a continuous cubic-Bézier SVG wave tracks your cursor at 60fps and springs back to the active track on leave.
 - **Posters &harr; Schedule FLIP Morphing:** On [`/events`](https://gdgfrontend-jet.vercel.app/events), toggle between **Posters** and **Schedule** to watch cards rearrange in place. Filters sync to the URL and respond to keyboard shortcuts (`/` to search, `G`/`L` to switch views, `0`–`4` for tracks, `Esc` to clear).
 - **Zero-Backend Event Utilities:** On any [event detail page](https://gdgfrontend-jet.vercel.app/events/linux-and-systems-night), download a working `.ics` calendar invite or copy the session link (with a lightweight 4-color pixel burst), expand the agenda timeline, or click any speaker chip to jump straight to `/team?member=<slug>`.
-- **Expressive Team Cards & Mobile Sheet:** On [`/team`](https://gdgfrontend-jet.vercel.app/team), geometric Material 3 mascot portraits track your cursor and blink on hover. Clicking any card opens a desktop slide-over profile or a swipe-to-dismiss bottom sheet on mobile.
+- **Interactive Chapter Passes & Member Sheet:** On [`/team`](https://gdgfrontend-jet.vercel.app/team), hanging RVCE Chapter Pass lanyard badges (`01 // ORG`–`10 // IXD`) feature pointer-tracking spotlight highlights and flip in 3D on click to reveal campus focus, stack tags, social links, and a slide-over profile drawer (or swipe-to-dismiss mobile bottom sheet).
 - **Keyboard-First `⌘K` / `Ctrl K` Search:** Press `⌘K` (or `Ctrl K`) anywhere to fuzzy-search events, speakers, tracks, and theme switching with arrow-key navigation and a spring-gliding selection bar.
 
 ---
@@ -105,8 +105,8 @@ After `npm run dev`, open [http://localhost:3000](http://localhost:3000).
 
 ## Credits & Disclaimer
 
-- **Open-Source Credits:** Next.js, React, Tailwind CSS, Motion, `next-themes`, Lucide Icons (ISC License), and Google Fonts (`Plus Jakarta Sans` and `JetBrains Mono`). All domain illustrations and Chapter Pass credential badges are original inline SVGs.
-- **Photo Credits:** Past event and Home recap photographs via Unsplash (Unsplash License) by [Teemu Paananen](https://unsplash.com/photos/bzdhc5b3Bxs) (`past-1.jpg`), [NESA by Makers](https://unsplash.com/photos/IgUR1iX0mqM) (`past-2.jpg`), and [Annie Spratt](https://unsplash.com/photos/QckxruozjRg) (`past-3.jpg`).
+- **Open-Source Credits:** Next.js, React, Tailwind CSS, Motion, `next-themes`, Lucide Icons (ISC License), and Google Fonts (`Bricolage Grotesque`, `Plus Jakarta Sans`, and `JetBrains Mono`). All domain illustrations and Chapter Pass credential badges are original inline SVGs.
+- **Photo Credits:** Campus workshop and past event photographs via Unsplash (Unsplash License) by [Headway](https://unsplash.com/photos/5QgIuuBxKwM) (`hero-workshop.jpg`), [Teemu Paananen](https://unsplash.com/photos/bzdhc5b3Bxs) (`recap-1.jpg`), [NESA by Makers](https://unsplash.com/photos/IgUR1iX0mqM) (`recap-2.jpg`), and [Annie Spratt](https://unsplash.com/photos/QckxruozjRg) (`recap-3.jpg`).
 - **Additional Docs:** [DESIGN_NOTE.md](./DESIGN_NOTE.md) &middot; [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 > *This is an independent student community chapter website and is not an official Google product. All organizer profiles, speaker names, and event schedules are fictional demo data.*

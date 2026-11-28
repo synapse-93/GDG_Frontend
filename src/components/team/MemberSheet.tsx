@@ -170,6 +170,7 @@ export function MemberSheet({ member, onClose }: MemberSheetProps) {
                 <BuilderPortrait
                   name={member.name}
                   accentColor={member.accentColor}
+                  mask={member.portraitMask}
                   motif={member.portraitMotif}
                   imagePath={member.imagePath}
                   size="sheet"

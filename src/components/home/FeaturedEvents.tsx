@@ -4,30 +4,21 @@ import { EventPoster } from "@/components/events/EventPoster";
 import { GridCrosshairs } from "@/components/ui/GridCrosshairs";
 import { KineticText } from "@/components/ui/KineticText";
 import { ScrollStage } from "@/components/ui/ScrollStage";
-import { getUpcomingEvents, type EventTrack } from "@/data/events";
-import { getTrackStyles } from "@/lib/accents";
-
-const DATE_CHIP: Record<EventTrack, string> = {
-  Web: "bg-[#1765CC] text-white",
-  "AI / ML": "bg-[#137333] text-white",
-  Cloud: "bg-[#C5221F] text-white",
-  Android: "bg-[#FBBC04] text-[#111827]",
-};
+import { getUpcomingEvents } from "@/data/events";
 
 export function FeaturedEvents() {
-  const upcomingEvents = getUpcomingEvents();
-  const [flagship, ...rest] = upcomingEvents;
-  const nextTwo = rest.slice(0, 2);
+  // Exclude the very next upcoming session (already featured with live countdown in HeroSection)
+  const remainingUpcoming = getUpcomingEvents().slice(1, 3);
 
-  if (!flagship) return null;
+  if (remainingUpcoming.length === 0) return null;
 
   return (
     <section
       aria-labelledby="featured-events-heading"
-      className="relative border-b border-hairline bg-canvas py-10 sm:py-16 lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center lg:py-14"
+      className="relative bg-canvas py-10 lg:py-16"
     >
       <ScrollStage className="w-full">
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-10 xl:px-12">
+        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10">
           {/* Swiss Editorial Section Header */}
           <div className="flex flex-col gap-4 border-b border-hairline pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -62,142 +53,88 @@ export function FeaturedEvents() {
             </Link>
           </div>
 
-          {/* Asymmetric 7/5 Swiss Editorial Split */}
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Flagship Upcoming Session (7 cols) */}
-            <article className="group relative flex flex-col justify-between border-b border-hairline py-5 sm:py-8 lg:col-span-7 lg:border-r lg:border-b-0 lg:py-8 lg:pr-10">
-              <div className="space-y-4 sm:space-y-6">
-                <div className="gdg-card-bevel overflow-hidden rounded-xl border border-hairline transition-spring group-hover:-translate-y-1">
+          {/* Balanced 2-Column Side-by-Side Poster Grid (Zero Duplicate Hero Session) */}
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {remainingUpcoming.map((event) => (
+              <article
+                key={event.slug}
+                className="gdg-card-bevel group relative flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:border-ink/30 hover:shadow-[0_20px_40px_-18px_rgba(0,0,0,0.22)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                <div className="overflow-hidden border-b border-hairline">
                   <EventPoster
-                    event={flagship}
+                    event={event}
                     size="hero"
-                    className="h-[160px] min-h-0 sm:h-auto sm:min-h-[256px]"
+                    className="h-[192px] min-h-0 sm:h-[224px]"
                   />
                 </div>
 
-                <div>
-                  <h3 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                    <Link
-                      href={`/events/${flagship.slug}`}
-                      className="rounded transition-colors group-hover:text-gdg-blue-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                  <div>
+                    <h3 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                      <Link
+                        href={`/events/${event.slug}`}
+                        className="rounded transition-colors group-hover:text-gdg-blue-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+                      >
+                        {event.title}
+                      </Link>
+                    </h3>
+
+                    <p className="mt-2 line-clamp-1 text-sm leading-relaxed text-ink-muted sm:text-[15px]">
+                      {event.tagline}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex flex-col gap-3 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-ink-muted">
+                      <div className="flex items-center gap-1.5">
+                        <dt className="sr-only">Time</dt>
+                        <Clock
+                          className="h-3.5 w-3.5 text-gdg-green"
+                          aria-hidden="true"
+                        />
+                        <dd className="tabular-nums">{event.timeDisplay}</dd>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <dt className="sr-only">Venue</dt>
+                        <MapPin
+                          className="h-3.5 w-3.5 text-gdg-red"
+                          aria-hidden="true"
+                        />
+                        <dd>
+                          {event.venue} &middot; {event.mode}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold text-ink transition-colors group-hover:text-gdg-blue-ink"
                     >
-                      {flagship.title}
-                    </Link>
-                  </h3>
-
-                  <p className="mt-2.5 max-w-[54ch] text-base leading-relaxed text-ink-muted text-pretty">
-                    {flagship.tagline}
-                  </p>
+                      <span>Details &amp; .ics</span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </article>
+            ))}
+          </div>
 
-              <div className="mt-6 flex flex-col gap-3 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-ink-muted">
-                  <div className="flex items-center gap-1.5">
-                    <dt className="sr-only">Time</dt>
-                    <Clock
-                      className="h-3.5 w-3.5 text-gdg-green"
-                      aria-hidden="true"
-                    />
-                    <dd className="tabular-nums">{flagship.timeDisplay}</dd>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <dt className="sr-only">Venue</dt>
-                    <MapPin
-                      className="h-3.5 w-3.5 text-gdg-red"
-                      aria-hidden="true"
-                    />
-                    <dd>
-                      {flagship.venue} &middot; {flagship.mode}
-                    </dd>
-                  </div>
-                </dl>
-
-                <span
-                  aria-hidden="true"
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold text-ink transition-colors group-hover:text-gdg-blue-ink"
-                >
-                  <span>Session details &amp; .ics</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </div>
-            </article>
-
-            {/* Hairline-Divided Next Two Upcoming Sessions (5 cols) */}
-            <div className="flex flex-col justify-between py-8 lg:col-span-5 lg:py-8 lg:pl-10">
-              <div>
-                <h3 className="font-mono text-xs font-semibold text-ink-muted">
-                  Next up on campus
-                </h3>
-
-                <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
-                  {nextTwo.map((event) => {
-                    const styles = getTrackStyles(event.track);
-                    const [day, mon] = event.dateDisplay.split(/\s+/);
-                    return (
-                      <li key={event.slug}>
-                        <Link
-                          href={`/events/${event.slug}`}
-                          className="group flex items-start gap-4 py-5 transition-snappy hover:bg-surface-muted/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:px-2"
-                        >
-                          {/* Bold Color-Blocked M3 Date Chip */}
-                          <div
-                            className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl font-mono transition-spring group-hover:-rotate-3 ${DATE_CHIP[event.track]}`}
-                          >
-                            <span className="text-lg font-extrabold leading-none tabular-nums">
-                              {day}
-                            </span>
-                            <span className="mt-0.5 text-xs font-bold uppercase">
-                              {mon}
-                            </span>
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 font-mono text-xs">
-                              <span
-                                aria-hidden="true"
-                                className={`h-2 w-2 rounded-full ${styles.dot}`}
-                              />
-                              <span className="font-semibold text-ink">
-                                {event.track}
-                              </span>
-                              <span className="text-ink-muted">&middot;</span>
-                              <span className="text-ink-muted">
-                                {event.mode}
-                              </span>
-                            </div>
-
-                            <p className="mt-1 text-base font-bold tracking-tight text-ink transition-colors group-hover:text-gdg-blue-ink">
-                              {event.title}
-                            </p>
-                            <p className="mt-1 font-mono text-xs text-ink-muted">
-                              {event.venue}
-                            </p>
-                          </div>
-
-                          <ArrowRight
-                            className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-1 group-hover:text-gdg-blue-ink"
-                            aria-hidden="true"
-                          />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              <div className="mt-6 flex items-center justify-between gap-4 pt-2 font-mono text-xs text-ink-muted">
-                <span className="text-pretty">
-                  Includes past session archives &amp; starter repos
-                </span>
-                <Link
-                  href="/events?status=past"
-                  className="shrink-0 whitespace-nowrap font-semibold text-gdg-blue-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
-                >
-                  Past recaps &rarr;
-                </Link>
-              </div>
-            </div>
+          {/* Compact Full-Width Footer Strip */}
+          <div className="mt-6 flex flex-col gap-3 rounded-xl border border-hairline bg-surface-muted/40 px-5 py-3.5 font-mono text-xs sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-ink-muted">
+              Open to all RVCE branches &middot; Every session exports to{" "}
+              <span className="font-semibold text-ink">.ics</span>
+            </p>
+            <Link
+              href="/events"
+              className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold text-gdg-blue-ink transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+            >
+              <span>Browse all 6 sessions</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
         </div>
       </ScrollStage>

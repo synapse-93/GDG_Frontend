@@ -2,13 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import * as m from "motion/react-m";
-import { AnimatePresence } from "motion/react";
-import { ArrowRight, Clock, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { EventItem } from "@/data/events";
 
 interface CountdownTimerProps {
   event: EventItem;
+  variant?: "overlay" | "bar";
 }
 
 let cachedNowSec: number | null = null;
@@ -52,7 +51,10 @@ function padTwo(value: number) {
   return String(Math.max(0, value)).padStart(2, "0");
 }
 
-export function CountdownTimer({ event }: CountdownTimerProps) {
+export function CountdownTimer({
+  event,
+  variant = "overlay",
+}: CountdownTimerProps) {
   const nowSec = useSyncExternalStore(
     subscribeToSeconds,
     getClientSecondSnapshot,
@@ -77,74 +79,80 @@ export function CountdownTimer({ event }: CountdownTimerProps) {
     { label: "s", value: seconds },
   ];
 
+  if (variant === "overlay") {
+    return (
+      <div
+        role="timer"
+        aria-label={`Countdown to ${event.title}`}
+        className="mt-3.5 inline-flex items-center divide-x divide-white/20 border-t border-white/20 pt-3 font-mono font-semibold tabular-nums text-white"
+      >
+        {segments.map((seg) => (
+          <div
+            key={seg.label}
+            className="inline-flex items-baseline gap-0.5 px-2.5 first:pl-0 last:pr-0"
+          >
+            <span className="text-lg font-semibold leading-none tabular-nums text-white sm:text-xl">
+              {seg.value}
+            </span>
+            <span className="text-xs font-medium text-white/75">
+              {seg.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const shortDate = event.dateDisplay.split(/\s+/).slice(0, 2).join(" ");
+
   return (
-    <div className="group relative border-y border-hairline py-4 transition-colors hover:bg-surface-muted/50">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+    <div className="group relative border-y border-hairline py-3.5 transition-colors hover:bg-surface-muted/40 sm:py-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
             <span
               aria-hidden="true"
-              className="inline-flex h-2 w-2 rounded-full bg-gdg-green"
+              className="h-1.5 w-1.5 rounded-[1.5px] bg-[#34A853]"
             />
-            <span className="font-semibold text-ink">
-              {hasStarted ? "Session underway" : "Next campus session"}
-            </span>
-            <span aria-hidden="true">&middot;</span>
-            <span>{event.dateDisplay}</span>
-          </div>
+            <span>{hasStarted ? "Live Now:" : "Next Session:"}</span>
+          </span>
 
           <Link
             href={`/events/${event.slug}`}
-            className="inline-flex max-w-full items-center gap-1.5 rounded text-base font-bold tracking-tight text-ink transition-colors group-hover:text-gdg-blue-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+            className="inline-flex items-center gap-1.5 rounded font-bold tracking-tight text-ink transition-colors group-hover:text-gdg-blue-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
           >
-            <span className="truncate">{event.title}</span>
+            <span>{event.title}</span>
             <ArrowRight
-              className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
+              className="h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
               aria-hidden="true"
             />
           </Link>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-ink-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-gdg-blue" aria-hidden="true" />
-              <span className="tabular-nums">{event.timeDisplay}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-gdg-red" aria-hidden="true" />
-              <span>{event.venue}</span>
-            </span>
-          </div>
+          <span
+            aria-hidden="true"
+            className="hidden text-ink-muted sm:inline"
+          >
+            &middot;
+          </span>
+          <span className="font-mono text-xs text-ink-muted tabular-nums">
+            {shortDate} &middot; {event.venue}
+          </span>
         </div>
 
-        {/* De-boxed Mechanical Countdown directly on canvas with vertical 1px hairline dividers */}
         <div
           role="timer"
           aria-label={`Countdown to ${event.title}`}
-          className="flex shrink-0 items-center divide-x divide-hairline border-t border-hairline pt-3 font-mono tabular-nums sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4"
+          className="flex shrink-0 items-center divide-x divide-hairline border-t border-hairline pt-2.5 font-mono font-semibold tabular-nums lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6"
         >
           {segments.map((seg) => (
             <div
               key={seg.label}
               className="inline-flex items-baseline gap-0.5 px-2.5 first:pl-0 last:pr-0"
             >
-              <span className="relative inline-flex h-[1.2em] w-[2ch] items-center justify-center overflow-hidden text-lg font-bold leading-none tabular-nums text-ink sm:text-xl">
-                <AnimatePresence initial={false} mode="popLayout">
-                  <m.span
-                    key={seg.value}
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{
-                      duration: 0.18,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="absolute inset-0 inline-flex items-center justify-center leading-none tabular-nums"
-                  >
-                    {seg.value}
-                  </m.span>
-                </AnimatePresence>
+              <span className="text-lg font-semibold leading-none tabular-nums text-ink sm:text-xl">
+                {seg.value}
               </span>
-              <span className="text-xs font-semibold text-ink-muted">
+              <span className="text-xs font-medium text-ink-muted">
                 {seg.label}
               </span>
             </div>

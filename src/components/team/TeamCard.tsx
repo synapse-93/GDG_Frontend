@@ -1,10 +1,17 @@
 "use client";
 
-import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
+import Link from "next/link";
 import * as m from "motion/react-m";
 import {
   ArrowRight,
   Briefcase,
+  Calendar,
   Code2,
   Globe,
   RotateCcw,
@@ -15,6 +22,7 @@ import {
   getMemberCredential,
   TrackGlyph,
 } from "@/components/team/BuilderPortrait";
+import { getEventsBySpeaker } from "@/data/events";
 import type { TeamMember } from "@/data/team";
 import { type AccentColor } from "@/lib/accents";
 
@@ -23,7 +31,9 @@ interface TeamCardProps {
   variant: "leadership" | "vertical";
   mode: "hanging" | "carousel";
   restTilt?: number;
-  onSelect: (member: TeamMember) => void;
+  isFlipped: boolean;
+  isHighlighted?: boolean;
+  onToggleFlip: (slug: string) => void;
 }
 
 const ACCENT_TOP_BAR: Record<AccentColor, string> = {
@@ -54,68 +64,56 @@ const ACCENT_CLIP_PIN: Record<AccentColor, string> = {
   yellow: "bg-[#FBBC04] dark:bg-[#FDD663]",
 };
 
-/** Crisp deterministic pass barcode strip for the bottom edge of each RVCE credential badge */
-function PassBarcode({ seed }: { seed: number }) {
-  const widths = [1.5, 3, 1, 2, 1, 3.5, 1.5, 1, 2.5, 1.5, 3, 1, 2, 1.5];
-  let x = 0;
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 64 12"
-      className="h-3 w-16 text-ink/35"
-      fill="currentColor"
-    >
-      {widths.map((w, idx) => {
-        const barW = widths[(idx + seed) % widths.length];
-        const rectX = x;
-        x += barW + 1.8;
-        return <rect key={idx} x={rectX} y={0} width={barW} height={12} rx={0.4} />;
-      })}
-    </svg>
-  );
-}
-
 export function TeamCard({
   member,
   variant,
   mode,
   restTilt = 0,
-  onSelect,
+  isFlipped,
+  isHighlighted = false,
+  onToggleFlip,
 }: TeamCardProps) {
-  const [flipped, setFlipped] = useState(false);
   const [hovered, setHovered] = useState(false);
   const credential = getMemberCredential(member.portraitMotif);
   const initials = getInitials(member.name);
-  const barcodeSeed = Number(credential.passNumber) || 1;
+  const sessionsLed = getEventsBySpeaker(member.name).slice(0, 2);
 
-  const handleToggleFlip = () => {
-    setFlipped((prev) => !prev);
+  const handleFlip = () => {
+    onToggleFlip(member.slug);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      handleToggleFlip();
+      handleFlip();
     }
   };
 
-  const handleOpenProfile = (event: MouseEvent<HTMLButtonElement>) => {
+  const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
     event.stopPropagation();
-    onSelect(member);
   };
 
-  const handleSocialClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.stopPropagation();
+  const handleCardPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty(
+      "--mouse-x",
+      `${event.clientX - rect.left}px`
+    );
+    event.currentTarget.style.setProperty(
+      "--mouse-y",
+      `${event.clientY - rect.top}px`
+    );
   };
 
   const cardSizeClass =
     mode === "carousel"
-      ? "h-[336px] w-[78vw] max-w-[295px] shrink-0 snap-center"
+      ? "h-[348px] w-[78vw] max-w-[295px] shrink-0 snap-center"
       : variant === "leadership"
-      ? "mx-auto h-[312px] w-full max-w-[336px]"
-      : "h-[312px] w-full";
+      ? "mx-auto h-[348px] w-full max-w-[336px]"
+      : "h-[348px] w-full";
 
-  const hangingRotate = flipped
+  const hangingRotate = isFlipped
     ? 0
     : hovered
     ? restTilt === 0
@@ -123,20 +121,28 @@ export function TeamCard({
       : restTilt * -0.9
     : restTilt;
 
+  const highlightRing = isHighlighted
+    ? "ring-2 ring-[#4285F4] ring-offset-4 ring-offset-canvas"
+    : "";
+
   const badgeInner = (
-    <div className="gdg-card-perspective h-full w-full">
+    <div
+      data-member-slug={member.slug}
+      data-card-mode={mode}
+      className={`gdg-card-perspective h-full w-full rounded-xl transition-shadow duration-300 ${highlightRing}`}
+    >
       <m.div
         role="button"
         tabIndex={0}
-        aria-pressed={flipped}
+        aria-pressed={isFlipped}
         aria-label={
-          flipped
-            ? `${member.name}, ${member.role}. Back of badge showing bio and links. Activate to flip back.`
-            : `${member.name}, ${member.role}. Pass ${credential.passLabel}. Activate to flip badge for bio, focus, and links.`
+          isFlipped
+            ? `${member.name}, ${member.role}. Back of badge showing bio, sessions, and links. Activate to flip back.`
+            : `${member.name}, ${member.role}. Pass ${credential.passLabel}. Activate to flip badge for bio, sessions, and links.`
         }
-        onClick={handleToggleFlip}
+        onClick={handleFlip}
         onKeyDown={handleKeyDown}
-        animate={{ rotateY: flipped ? 180 : 0 }}
+        animate={{ rotateY: isFlipped ? 180 : 0 }}
         transition={{
           type: "spring",
           stiffness: 260,
@@ -145,33 +151,40 @@ export function TeamCard({
         }}
         className="gdg-card-3d relative h-full w-full cursor-pointer select-none rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4285F4]"
       >
-        {/* FRONT OF RVCE EVENT-PASS / CREDENTIAL BADGE */}
+        {/* FRONT OF RVCE CHAPTER PASS — Clean & Airy */}
         <div
-          aria-hidden={flipped}
-          className={`gdg-card-face gdg-card-bevel absolute inset-0 flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-colors ${
+          aria-hidden={isFlipped}
+          onPointerMove={handleCardPointerMove}
+          className={`gdg-card-face gdg-card-bevel gdg-spotlight absolute inset-0 flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-colors ${
             ACCENT_BORDER_HOVER[member.accentColor]
-          } ${flipped ? "pointer-events-none" : "pointer-events-auto"}`}
+          } ${isFlipped ? "pointer-events-none" : "pointer-events-auto"}`}
         >
+          {/* Pointer-Tracking Radial Specular Spotlight */}
+          <span
+            aria-hidden="true"
+            className="gdg-spotlight-layer pointer-events-none absolute inset-0 z-10 rounded-xl"
+          />
+
           {/* Laminated Diagonal Specular Sheen Sweep on Hover/Tilt */}
           <span
             aria-hidden="true"
-            data-active={hovered && !flipped ? "true" : "false"}
+            data-active={hovered && !isFlipped ? "true" : "false"}
             className="gdg-lanyard-sheen pointer-events-none absolute inset-0 z-10"
           />
 
-          {/* Crisp 3px solid track color top stripe (zero glow bleed) */}
+          {/* Crisp 3px solid track color top stripe */}
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] ${ACCENT_TOP_BAR[member.accentColor]}`}
           />
 
-          {/* Top Lanyard Slot & Header Metadata */}
-          <div className="flex flex-col items-center px-4 pt-3.5 pb-2.5">
+          {/* Top Lanyard Slot & Track Label + RVCE '26 */}
+          <div className="flex flex-col items-center px-5 pt-4 pb-3">
             <div
               aria-hidden="true"
-              className="mb-2.5 h-2 w-11 rounded-md border border-hairline bg-canvas"
+              className="mb-3 h-2 w-11 rounded-md border border-hairline bg-canvas"
             />
-            <div className="flex w-full items-center justify-between gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em]">
+            <div className="flex w-full items-center justify-between gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em]">
               <span className={ACCENT_INK[member.accentColor]}>
                 {member.vertical}
               </span>
@@ -179,14 +192,14 @@ export function TeamCard({
             </div>
           </div>
 
-          {/* Center Editorial Typographic Credential Block */}
-          <div className="border-y border-hairline bg-canvas/70 px-4 py-3.5">
+          {/* Center Oversized Pass Code Block */}
+          <div className="border-y border-hairline bg-canvas/70 px-5 py-5">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                   Chapter Pass
                 </p>
-                <p className="mt-0.5 font-mono text-2xl font-extrabold tracking-[-0.04em] leading-none text-ink tabular-nums">
+                <p className="mt-1 font-mono text-[1.75rem] font-extrabold tracking-[-0.04em] leading-none text-ink tabular-nums">
                   <span>{credential.passNumber}</span>
                   <span
                     className={`mx-1.5 font-bold ${ACCENT_INK[member.accentColor]}`}
@@ -197,7 +210,7 @@ export function TeamCard({
                 </p>
               </div>
 
-              <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border border-hairline bg-surface">
+              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border border-hairline bg-surface">
                 <TrackGlyph
                   motif={member.portraitMotif}
                   className={`h-4 w-4 ${ACCENT_INK[member.accentColor]}`}
@@ -209,156 +222,164 @@ export function TeamCard({
             </div>
           </div>
 
-          {/* Identity & Plain-Text Ask Me About */}
-          <div className="flex flex-1 flex-col justify-between px-4 py-3">
-            <div>
-              <h3 className="truncate text-lg font-extrabold tracking-tight text-ink">
-                {member.name}
-              </h3>
-              <p className="mt-0.5 truncate font-mono text-xs text-ink-muted">
-                {member.role}
-              </p>
-            </div>
-
-            <p className="mt-2 line-clamp-2 text-xs leading-snug text-ink-muted">
-              <span className="font-mono text-[11px] font-semibold text-ink">
-                Ask me about:
-              </span>{" "}
-              {member.askMeAbout}
+          {/* Airy Identity Block (Name + Role ONLY) */}
+          <div className="flex flex-1 flex-col justify-center px-5 py-4">
+            <h3 className="truncate text-xl font-extrabold tracking-tight text-ink">
+              {member.name}
+            </h3>
+            <p className="mt-1 truncate font-mono text-xs text-ink-muted">
+              {member.role}
             </p>
           </div>
 
-          {/* Minimalist Pass Barcode & Flip Cue */}
-          <div className="flex items-center justify-between border-t border-hairline bg-canvas/55 px-4 py-2 font-mono text-[11px] font-semibold text-ink-muted">
-            <PassBarcode seed={barcodeSeed} />
-            <span className="inline-flex shrink-0 items-center gap-1 text-gdg-blue-ink">
-              <span>{mode === "carousel" ? "Tap to flip" : "Flip"}</span>
-              <RotateCw className="h-3 w-3" aria-hidden="true" />
-            </span>
+          {/* Single Crisp Bottom Line */}
+          <div className="flex items-center justify-between border-t border-hairline bg-canvas/55 px-5 py-2.5 font-mono text-[11px] font-semibold text-gdg-blue-ink">
+            <span>Flip for bio &amp; links</span>
+            <RotateCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </div>
         </div>
 
-        {/* BACK OF LANYARD BADGE (rotated 180deg) */}
+        {/* BACK OF LANYARD BADGE (Bio, 3 Stack Tags, Session Link(s) & Socials) */}
         <div
-          aria-hidden={!flipped}
-          className={`gdg-card-face gdg-card-back gdg-card-bevel absolute inset-0 flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface p-4 ${
-            flipped ? "pointer-events-auto" : "pointer-events-none"
+          aria-hidden={!isFlipped}
+          onPointerMove={handleCardPointerMove}
+          className={`gdg-card-face gdg-card-back gdg-card-bevel gdg-spotlight absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-hairline bg-surface p-4 ${
+            isFlipped ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
+          <span
+            aria-hidden="true"
+            className="gdg-spotlight-layer pointer-events-none absolute inset-0 z-10 rounded-xl"
+          />
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] ${ACCENT_TOP_BAR[member.accentColor]}`}
           />
 
-          {/* Back Header */}
-          <div className="flex items-start justify-between gap-2 pt-0.5">
-            <div className="min-w-0">
-              <h3 className="truncate text-base font-extrabold tracking-tight text-ink">
-                {member.name}
-              </h3>
-              <p className="truncate font-mono text-[11px] text-ink-muted">
-                {credential.passLabel} &middot; {member.role}
-              </p>
+          <div className="space-y-3">
+            {/* Back Header */}
+            <div className="flex items-start justify-between gap-2 pt-0.5">
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-base font-extrabold tracking-tight text-ink">
+                  {member.name}
+                </h3>
+                <p className="truncate font-mono text-[11px] text-ink-muted">
+                  {credential.passLabel} &middot; {member.role}
+                </p>
+              </div>
+              <button
+                type="button"
+                tabIndex={isFlipped ? 0 : -1}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleFlip();
+                }}
+                aria-label={`Flip ${member.name}'s badge back to front`}
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </div>
-            <button
-              type="button"
-              tabIndex={flipped ? 0 : -1}
-              onClick={(e) => {
-                e.stopPropagation();
-                setFlipped(false);
-              }}
-              aria-label={`Flip ${member.name}'s badge back to front`}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
 
-          {/* Bio & Campus Focus */}
-          <div className="mt-2 flex-1 space-y-2 overflow-hidden">
-            <p className="line-clamp-2 text-xs leading-relaxed text-ink-muted text-pretty">
+            {/* Concise 1-Sentence Bio */}
+            <p className="line-clamp-3 text-xs leading-relaxed text-ink-muted text-pretty">
               {member.bio}
             </p>
 
-            <div className="rounded-lg border border-hairline bg-canvas/75 px-2.5 py-1.5">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
-                Campus Focus
-              </p>
-              <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-ink">
-                {member.campusFocus}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-1">
+            {/* 3 Stack Tags */}
+            <div className="flex flex-wrap gap-1.5">
               {member.techStack.slice(0, 3).map((chip) => (
                 <span
                   key={chip}
-                  className="rounded-md border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink"
+                  className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[10.5px] font-medium text-ink"
                 >
                   {chip}
                 </span>
               ))}
             </div>
+
+            {/* Direct Link(s) to Session(s) on /events */}
+            {sessionsLed.length > 0 && (
+              <div className="space-y-1.5 pt-0.5">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">
+                  Sessions Led
+                </p>
+                {sessionsLed.map((ev) => (
+                  <Link
+                    key={ev.slug}
+                    href={`/events/${ev.slug}`}
+                    tabIndex={isFlipped ? 0 : -1}
+                    onClick={handleLinkClick}
+                    className="group flex items-center justify-between gap-2 rounded-lg border border-hairline bg-canvas/80 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-ink transition-colors hover:border-gdg-blue/50 hover:text-gdg-blue-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+                  >
+                    <span className="inline-flex min-w-0 items-center gap-1.5">
+                      <Calendar
+                        className="h-3 w-3 shrink-0 text-gdg-blue"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{ev.title}</span>
+                    </span>
+                    <ArrowRight
+                      className="h-3 w-3 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Social Links & Full-Width Profile Drawer Trigger */}
-          <div className="mt-2 space-y-2 border-t border-hairline pt-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                {member.links.github && (
-                  <a
-                    href={member.links.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    tabIndex={flipped ? 0 : -1}
-                    onClick={handleSocialClick}
-                    aria-label={`${member.name} on GitHub`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-muted transition-colors hover:border-ink/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
-                  >
-                    <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
-                {member.links.linkedin && (
-                  <a
-                    href={member.links.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    tabIndex={flipped ? 0 : -1}
-                    onClick={handleSocialClick}
-                    aria-label={`${member.name} on LinkedIn`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-muted transition-colors hover:border-ink/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
-                  >
-                    <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
-                {member.links.website && (
-                  <a
-                    href={member.links.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    tabIndex={flipped ? 0 : -1}
-                    onClick={handleSocialClick}
-                    aria-label={`${member.name}'s website`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-muted transition-colors hover:border-ink/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
-                  >
-                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
-                {member.vertical}
-              </span>
+          {/* Social Links Footer */}
+          <div className="mt-auto flex items-center justify-between gap-2 border-t border-hairline pt-2.5">
+            <div className="flex items-center gap-1.5">
+              {member.links.github && (
+                <a
+                  href={member.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={isFlipped ? 0 : -1}
+                  onClick={handleLinkClick}
+                  aria-label={`${member.name} on GitHub`}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-muted transition-colors hover:border-ink/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+                >
+                  <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+              {member.links.linkedin && (
+                <a
+                  href={member.links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={isFlipped ? 0 : -1}
+                  onClick={handleLinkClick}
+                  aria-label={`${member.name} on LinkedIn`}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-muted transition-colors hover:border-ink/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+                >
+                  <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+              {member.links.website && (
+                <a
+                  href={member.links.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={isFlipped ? 0 : -1}
+                  onClick={handleLinkClick}
+                  aria-label={`${member.name}'s website`}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink-muted transition-colors hover:border-ink/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+                >
+                  <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
             </div>
-
-            <button
-              type="button"
-              tabIndex={flipped ? 0 : -1}
-              onClick={handleOpenProfile}
-              className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#1A73E8] px-3 py-1.5 font-mono text-[11px] font-bold text-white transition-colors hover:bg-[#1557B0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] dark:bg-[#669DF6] dark:text-[#0C0F14] dark:hover:bg-[#8AB4F8]"
+            <Link
+              href="/events"
+              tabIndex={isFlipped ? 0 : -1}
+              onClick={handleLinkClick}
+              className="font-mono text-[10.5px] font-semibold text-gdg-blue-ink transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
             >
-              <span>Sessions &amp; Full Profile</span>
-              <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
-            </button>
+              All events &rarr;
+            </Link>
           </div>
         </div>
       </m.div>
@@ -383,7 +404,7 @@ export function TeamCard({
       onMouseLeave={() => setHovered(false)}
       animate={{
         rotate: hangingRotate,
-        y: hovered && !flipped ? -3 : 0,
+        y: hovered && !isFlipped ? -3 : 0,
       }}
       transition={{
         type: "spring",

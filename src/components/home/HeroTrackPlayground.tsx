@@ -189,8 +189,14 @@ export function HeroTrackPlayground() {
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    const nx = (event.clientX - rect.left) / rect.width - 0.5;
-    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (event.pointerType === "mouse") {
+      event.currentTarget.style.setProperty("--mouse-x", `${x}px`);
+      event.currentTarget.style.setProperty("--mouse-y", `${y}px`);
+    }
+    const nx = x / rect.width - 0.5;
+    const ny = y / rect.height - 0.5;
     rawRotateY.set(nx * 10);
     rawRotateX.set(-ny * 10);
   };
@@ -382,8 +388,8 @@ export function HeroTrackPlayground() {
         </AnimatePresence>
       </div>
 
-      {/* DESKTOP (lg: and up): Pixel-Measured Fluid BendingIndicator + Fanned 3D Card Deck */}
-      <div className="hidden w-full items-center gap-6 xl:gap-8 lg:flex">
+      {/* DESKTOP (lg: and up): Compact BendingIndicator Selector + Fanned 3D Track Deck */}
+      <div className="hidden h-[305px] w-full items-center gap-3.5 lg:flex xl:gap-4">
         <div
           ref={railContainerRef}
           role="tablist"
@@ -391,7 +397,7 @@ export function HeroTrackPlayground() {
           onPointerMove={handleRailPointerMove}
           onPointerLeave={handleRailPointerLeave}
           onClick={handleRailClick}
-          className="relative flex shrink-0 cursor-pointer flex-col justify-between gap-2 pl-7"
+          className="relative flex w-[104px] shrink-0 cursor-pointer flex-col justify-between gap-1.5 pl-6 xl:w-[112px]"
         >
           <BendingIndicator
             height={railMetrics.height}
@@ -401,7 +407,7 @@ export function HeroTrackPlayground() {
               railMetrics.height / 2
             }
             accentColor={visualTheme.hex}
-            halfSpan={24}
+            halfSpan={20}
           />
 
           {siteConfig.pillars.map((pillar, idx) => {
@@ -421,7 +427,7 @@ export function HeroTrackPlayground() {
                 onBlur={() => setHoveredIndex(null)}
                 onClick={() => setActiveIndex(idx)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
-                className={`inline-flex min-h-[36px] items-center gap-2.5 rounded-lg px-2 py-1.5 text-left font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] ${
+                className={`inline-flex min-h-[34px] items-center gap-2 rounded-lg px-2 py-1 text-left font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] ${
                   isActive || isHovered
                     ? "font-bold text-ink"
                     : "font-medium text-ink-muted hover:text-ink"
@@ -429,22 +435,23 @@ export function HeroTrackPlayground() {
               >
                 <span
                   aria-hidden="true"
-                  className={`h-2 w-2 rounded-full transition-transform ${
+                  className={`h-2 w-2 shrink-0 rounded-full transition-transform ${
                     theme.dot
                   } ${isActive || isHovered ? "scale-125" : "opacity-55"}`}
                 />
-                <span>{pillar.shortLabel}</span>
+                <span className="truncate">{pillar.shortLabel}</span>
               </button>
             );
           })}
         </div>
 
-        <div
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-          style={{ perspective: 950 }}
-          className="relative mx-auto h-[364px] w-full shrink-0 lg:w-[440px] xl:h-[388px] xl:w-[490px]"
-        >
+        <div className="flex min-w-0 flex-1 items-center justify-center pr-5 pb-2">
+          <div
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
+            style={{ perspective: 950 }}
+            className="gdg-spotlight relative h-[288px] w-full max-w-[430px]"
+          >
           {siteConfig.pillars.map((pillar, idx) => {
             const offset = (idx - activeIndex + total) % total;
             const isFront = offset === 0;
@@ -456,11 +463,11 @@ export function HeroTrackPlayground() {
               ) ?? events.find((ev) => ev.track === pillar.trackFilter);
 
             const fanX =
-              offset === 0 ? 0 : offset === 1 ? 16 : offset === 2 ? 30 : -14;
+              offset === 0 ? 0 : offset === 1 ? 14 : offset === 2 ? 24 : -12;
             const fanY =
-              offset === 0 ? 0 : offset === 1 ? 10 : offset === 2 ? 20 : 12;
+              offset === 0 ? 0 : offset === 1 ? 7 : offset === 2 ? 14 : 8;
             const fanRotate =
-              offset === 0 ? 0 : offset === 1 ? 3.5 : offset === 2 ? 7 : -3.5;
+              offset === 0 ? 0 : offset === 1 ? 3 : offset === 2 ? 6 : -3;
             const fanScale =
               offset === 0 ? 1 : offset === 1 ? 0.95 : offset === 2 ? 0.9 : 0.94;
             const zIndex =
@@ -488,19 +495,25 @@ export function HeroTrackPlayground() {
                   stiffness: 320,
                   damping: 26,
                 }}
-                className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-black/10 p-6 xl:p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.06),0_12px_28px_-12px_rgba(0,0,0,0.2)] ${
+                className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl border border-black/10 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.06),0_12px_28px_-12px_rgba(0,0,0,0.2)] ${
                   theme.bg
                 } ${theme.ink} ${!isFront ? "cursor-pointer" : ""}`}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-2">
+                {isFront && (
+                  <div
+                    aria-hidden="true"
+                    className="gdg-spotlight-layer pointer-events-none absolute inset-0 z-10 rounded-xl"
+                  />
+                )}
+                <div className="relative z-10 flex items-start justify-between gap-3">
+                  <div className="space-y-1.5">
                     <span
                       className={`inline-flex items-center rounded-md px-2.5 py-0.5 font-mono text-xs font-bold ${theme.pill}`}
                     >
                       {pillar.shortLabel}
                     </span>
                     <p
-                      className={`flex items-center gap-1.5 font-mono text-xs font-medium ${theme.subInk}`}
+                      className={`flex items-center gap-1.5 font-mono text-[11px] font-medium ${theme.subInk}`}
                     >
                       <MapPin
                         className="h-3.5 w-3.5 shrink-0"
@@ -516,28 +529,28 @@ export function HeroTrackPlayground() {
                       size="md"
                       tone={theme.artTone}
                       interactive={isFront}
-                      className="h-[74px] w-[74px] shrink-0 xl:h-[82px] xl:w-[82px]"
+                      className="h-[58px] w-[58px] shrink-0 xl:h-[64px] xl:w-[64px]"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-2.5">
-                  <h2 className="text-[1.65rem] font-extrabold tracking-tight leading-tight xl:text-[1.85rem]">
+                <div className="space-y-1.5">
+                  <h2 className="text-[1.4rem] font-extrabold tracking-tight leading-tight xl:text-[1.55rem]">
                     {pillar.title}
                   </h2>
                   <p
-                    className={`line-clamp-2 text-sm leading-relaxed text-pretty ${theme.subInk}`}
+                    className={`line-clamp-2 text-[13px] leading-snug text-pretty ${theme.subInk}`}
                   >
                     {pillar.engineeringFocus}
                   </p>
                   <p
-                    className={`pt-0.5 font-mono text-xs font-medium tracking-tight ${theme.subInk}`}
+                    className={`font-mono text-[11px] font-medium tracking-tight ${theme.subInk}`}
                   >
                     {pillar.stackTags.slice(0, 3).join(" / ")}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-current/15 pt-3">
+                <div className="flex items-center justify-between gap-2.5 border-t border-current/15 pt-2.5">
                   {matchingEvent ? (
                     <Link
                       href={`/events/${matchingEvent.slug}`}
@@ -586,6 +599,7 @@ export function HeroTrackPlayground() {
               </m.div>
             );
           })}
+          </div>
         </div>
       </div>
     </div>

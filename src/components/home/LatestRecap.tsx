@@ -1,18 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Calendar,
-  CheckCircle2,
-  MapPin,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { RecapParallaxGrid } from "@/components/home/RecapParallaxGrid";
 import { GridCrosshairs } from "@/components/ui/GridCrosshairs";
 import { KineticText } from "@/components/ui/KineticText";
 import { ScrollStage } from "@/components/ui/ScrollStage";
 import { getPastEvents, type EventTrack } from "@/data/events";
 import { siteConfig } from "@/data/site";
-import { getTrackStyles } from "@/lib/accents";
 
 const TRACK_SQUARE: Record<EventTrack, string> = {
   Web: "bg-[#4285F4]",
@@ -24,198 +18,104 @@ const TRACK_SQUARE: Record<EventTrack, string> = {
 export function LatestRecap() {
   const { latestRecap } = siteConfig;
   const pastEvents = getPastEvents().filter((ev) => Boolean(ev.recapImage));
-  const flagshipRecap = pastEvents[0];
-  const trackStyles = flagshipRecap ? getTrackStyles(flagshipRecap.track) : null;
 
   return (
     <section
       aria-labelledby="latest-recap-heading"
-      className="relative border-b border-hairline bg-surface-muted/45 py-10 sm:py-16 lg:flex lg:min-h-[calc(100svh-4rem)] lg:items-center lg:py-14"
+      className="relative border-b border-hairline bg-surface-muted/45 py-10 lg:py-16"
     >
       <ScrollStage className="w-full">
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-10 xl:px-12">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left: Editorial Recap Summary + 3 Concrete Takeaways (5 cols) */}
-            <div className="lg:col-span-5">
-              <p className="mb-3 inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+        <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10">
+          {/* Editorial Section Header */}
+          <div className="flex flex-col gap-4 border-b border-hairline pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mb-2 inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
                 <span
                   aria-hidden="true"
                   className="h-1.5 w-1.5 rounded-[1.5px] bg-[#EA4335]"
                 />
-                <span>Latest Recap</span>
+                <span>Latest Recaps</span>
               </p>
-
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted">
-                <span
-                  className={`inline-flex items-center rounded-md border px-2.5 py-0.5 font-semibold ${
-                    trackStyles
-                      ? trackStyles.badge
-                      : "border-hairline bg-surface text-ink"
-                  }`}
-                >
-                  {latestRecap.track}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar
-                    className="h-3.5 w-3.5 text-gdg-blue"
-                    aria-hidden="true"
-                  />
-                  {latestRecap.dateDisplay}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin
-                    className="h-3.5 w-3.5 text-gdg-red"
-                    aria-hidden="true"
-                  />
-                  {latestRecap.venue}
-                </span>
-              </div>
-
               <h2
                 id="latest-recap-heading"
-                className="mt-4 text-3xl font-extrabold tracking-[-0.032em] text-ink text-balance sm:text-4xl lg:text-[2.5rem] lg:leading-[1.06]"
+                className="text-3xl font-extrabold text-ink sm:text-4xl lg:text-[2.65rem]"
               >
-                <KineticText text={latestRecap.title} />
+                <KineticText text="From recent campus sessions" />
               </h2>
-
-              <p className="mt-3 text-base leading-relaxed text-ink-muted text-pretty">
+              <p className="mt-2 max-w-[58ch] text-base leading-relaxed text-ink-muted text-pretty">
                 {latestRecap.summary}
               </p>
+            </div>
 
-              {/* 3 Concrete Session Takeaways */}
-              <ul className="mt-6 space-y-3 border-t border-hairline pt-5">
-                {latestRecap.highlights.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-ink"
-                  >
-                    <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-gdg-green"
+            <Link
+              href="/events?status=past"
+              className="group inline-flex min-h-[42px] shrink-0 items-center gap-1.5 self-start whitespace-nowrap font-mono text-xs font-semibold text-gdg-blue-ink transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:self-auto"
+            >
+              <span>All past recaps</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+
+          {/* Scroll-Scrubbed 3-Column Past Event Photography Grid */}
+          <RecapParallaxGrid className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {pastEvents.map((ev) => {
+              const photo = ev.recapImage!;
+              return (
+                <Link
+                  key={ev.slug}
+                  href={`/events/${ev.slug}`}
+                  className="gdg-card-bevel group flex flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-ink/30 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.32)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-hairline bg-surface-muted">
+                    <div className="scroll-parallax-img relative h-full w-full">
+                      <Image
+                        src={photo.src}
+                        alt={photo.alt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none"
+                      />
+                    </div>
+                    <span className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-black/55 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-white backdrop-blur-[2px]">
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-[1.5px] ${TRACK_SQUARE[ev.track]}`}
+                      />
+                      <span>{ev.track}</span>
+                    </span>
+                    <span
                       aria-hidden="true"
-                    />
-                    <span className="text-pretty">{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {/* CTAs */}
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                {latestRecap.resources.map((resource) => {
-                  const isInternal = resource.href.startsWith("/");
-                  if (isInternal) {
-                    return (
-                      <Link
-                        key={resource.href}
-                        href={resource.href}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#1A73E8] px-5 py-2.5 text-sm font-bold text-white transition-spring hover:-translate-y-0.5 hover:bg-[#1557B0] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] dark:bg-[#669DF6] dark:text-[#0C0F14] dark:hover:bg-[#8AB4F8] sm:w-auto"
-                      >
-                        <span>{resource.label}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </Link>
-                    );
-                  }
-
-                  return (
-                    <a
-                      key={resource.href}
-                      href={resource.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-hairline bg-surface px-5 py-2.5 text-sm font-bold text-ink transition-spring hover:-translate-y-0.5 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:w-auto"
+                      className="pointer-events-none absolute top-3 right-3 z-10 inline-flex translate-y-2 items-center gap-1 rounded-md border border-white/25 bg-black/65 px-2.5 py-1 font-mono text-[11px] font-semibold text-white opacity-0 backdrop-blur-[3px] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-none"
                     >
-                      <span>{resource.label}</span>
-                      <ArrowUpRight
-                        className="h-4 w-4 text-ink-muted"
+                      <span>Read Recap</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between gap-2 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-base font-bold leading-snug tracking-tight text-ink transition-colors group-hover:text-gdg-blue-ink">
+                        {ev.title}
+                      </h3>
+                      <ArrowRight
+                        className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
                         aria-hidden="true"
                       />
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
+                    </div>
 
-            {/* Right: Past Session Photography Grid linking directly to /events/[slug] (7 cols) */}
-            <div className="space-y-3.5 lg:col-span-7">
-              <div className="flex items-center justify-between gap-2 font-mono text-xs text-ink-muted">
-                <span>Recent campus recaps</span>
-                <Link
-                  href="/events?status=past"
-                  className="font-semibold text-gdg-blue-ink transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4]"
-                >
-                  All past sessions &rarr;
+                    <div className="flex items-center justify-between gap-2 font-mono text-xs text-ink-muted tabular-nums">
+                      <span>
+                        {ev.dateDisplay} &middot; {ev.venue}
+                      </span>
+                    </div>
+                  </div>
                 </Link>
-              </div>
-
-              <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0">
-                {pastEvents.map((ev, idx) => {
-                  const isFeatured = idx === 0;
-                  const photo = ev.recapImage!;
-                  return (
-                    <Link
-                      key={ev.slug}
-                      href={`/events/${ev.slug}`}
-                      className={`gdg-card-bevel group flex w-[82vw] max-w-[310px] shrink-0 snap-center flex-col overflow-hidden rounded-xl border border-hairline bg-surface text-left transition-colors hover:border-ink/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4285F4] sm:w-auto sm:max-w-none ${
-                        isFeatured ? "sm:col-span-2" : ""
-                      }`}
-                    >
-                      <div
-                        className={`relative w-full overflow-hidden bg-surface-muted ${
-                          isFeatured
-                            ? "aspect-[16/9] sm:h-[246px] sm:aspect-auto"
-                            : "aspect-[16/10] sm:h-[180px] sm:aspect-auto"
-                        }`}
-                      >
-                        <Image
-                          src={photo.src}
-                          alt={photo.alt}
-                          fill
-                          sizes={
-                            isFeatured
-                              ? "(max-width: 640px) 82vw, (max-width: 1024px) 92vw, 56vw"
-                              : "(max-width: 640px) 82vw, (max-width: 1024px) 46vw, 28vw"
-                          }
-                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"
-                        />
-                        <span className="pointer-events-none absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-black/55 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-white backdrop-blur-[2px]">
-                          <span
-                            aria-hidden="true"
-                            className={`h-1.5 w-1.5 rounded-[1.5px] ${TRACK_SQUARE[ev.track]}`}
-                          />
-                          <span>{ev.track}</span>
-                          <span aria-hidden="true" className="opacity-65">
-                            &middot;
-                          </span>
-                          <span className="tabular-nums">{ev.dateDisplay}</span>
-                        </span>
-                      </div>
-
-                      <div className="flex flex-1 flex-col justify-between gap-1 px-4 py-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-sm font-bold leading-snug tracking-tight text-ink transition-colors group-hover:text-gdg-blue-ink">
-                            {ev.title}
-                          </h3>
-                          <ArrowRight
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gdg-blue-ink"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <p className="flex items-center justify-between gap-2 font-mono text-[11px] text-ink-muted">
-                          <span className="truncate">{ev.venue}</span>
-                          <span className="shrink-0 text-[10px]">
-                            {photo.credit}
-                          </span>
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+              );
+            })}
+          </RecapParallaxGrid>
         </div>
       </ScrollStage>
       <GridCrosshairs />

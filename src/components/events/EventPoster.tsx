@@ -151,24 +151,30 @@ export function EventPoster({
 
     return (
       <div
-        className={`relative flex w-full flex-col justify-between overflow-hidden bg-[#151513] text-white select-none ${heightClass} ${className}`.trim()}
+        className={`relative flex w-full flex-col justify-between overflow-hidden bg-[#151513] text-white select-none ${
+          size === "hero"
+            ? "transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-[0_24px_48px_-16px_rgba(0,0,0,0.32)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            : ""
+        } ${heightClass} ${className}`.trim()}
       >
-        <Image
-          src={event.recapImage.src}
-          alt={event.recapImage.alt}
-          fill
-          sizes={
-            size === "hero"
-              ? "(max-width: 768px) 100vw, 1300px"
-              : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 440px"
-          }
-          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
-        />
+        <div className="scroll-parallax-img pointer-events-none absolute inset-0 h-full w-full">
+          <Image
+            src={event.recapImage.src}
+            alt={event.recapImage.alt}
+            fill
+            sizes={
+              size === "hero"
+                ? "(max-width: 768px) 100vw, 1300px"
+                : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 440px"
+            }
+            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.08] motion-reduce:transform-none motion-reduce:transition-none"
+          />
+        </div>
 
         {/* Clean dark gradient scrim keeping date, track pill, and Past Recap WCAG AA legible */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/25"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
         />
 
         {/* Top Row: Track Badge + Past Recap & Mode Pills */}
@@ -235,8 +241,14 @@ export function EventPoster({
             </div>
 
             {size !== "card" && (
-              <p className="mt-2 max-w-[36ch] text-sm font-semibold leading-snug text-white/90">
-                {event.venue} &middot; {event.timeDisplay}
+              <p className="mt-2 flex max-w-[36ch] flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold leading-snug text-white/90">
+                <span>{event.venue}</span>
+                <span aria-hidden="true" className="hidden sm:inline">
+                  &middot;
+                </span>
+                <span className="whitespace-nowrap tabular-nums">
+                  {event.timeDisplay}
+                </span>
               </p>
             )}
           </div>
@@ -492,10 +504,16 @@ export function EventPoster({
 
           {size !== "card" && (
             <p
-              className="mt-2 max-w-[34ch] text-sm font-semibold leading-snug"
+              className="mt-2 flex max-w-[34ch] flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-semibold leading-snug"
               style={{ color: theme.mutedInk }}
             >
-              {event.venue} &middot; {event.timeDisplay}
+              <span>{event.venue}</span>
+              <span aria-hidden="true" className="hidden sm:inline">
+                &middot;
+              </span>
+              <span className="whitespace-nowrap tabular-nums">
+                {event.timeDisplay}
+              </span>
             </p>
           )}
 

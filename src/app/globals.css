@@ -55,6 +55,7 @@
   --color-gdg-red: var(--gdg-red);
   --color-gdg-yellow: var(--gdg-yellow);
   --color-gdg-green: var(--gdg-green);
+  --font-display: var(--font-display), var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
@@ -74,6 +75,9 @@ body {
 
 h1,
 h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.04em;
+  line-height: 0.98;
   text-wrap: balance;
 }
 
@@ -265,6 +269,35 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
+@keyframes img-parallax {
+  from {
+    transform: scale(1.12) translateY(-6%);
+  }
+  to {
+    transform: scale(1.12) translateY(6%);
+  }
+}
+
+/* Pointer-tracking radial specular spotlight for Home Bento tiles & /team passes */
+.gdg-spotlight {
+  --mouse-x: -999px;
+  --mouse-y: -999px;
+}
+
+.gdg-spotlight-layer {
+  background: radial-gradient(
+    280px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(255, 255, 255, 0.12),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.gdg-spotlight:hover .gdg-spotlight-layer {
+  opacity: 1;
+}
+
 @keyframes gdg-idle-float {
   0%,
   100% {
@@ -333,6 +366,13 @@ input[type="search"]::-webkit-search-decoration {
       animation-range: cover 0% cover 100%;
       will-change: transform;
     }
+
+    .scroll-parallax-img {
+      animation: img-parallax linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+      will-change: transform;
+    }
   }
 }
 
@@ -353,6 +393,7 @@ input[type="search"]::-webkit-search-decoration {
 
   .gdg-scroll-progress,
   .gdg-poster-parallax,
+  .scroll-parallax-img,
   .gdg-idle-float,
   .gdg-deck-progress {
     animation: none !important;
@@ -369,13 +410,16 @@ input[type="search"]::-webkit-search-decoration {
   }
 
   .gdg-poster-parallax,
+  .scroll-parallax-img,
   .gdg-idle-float,
   .gdg-lanyard-sheen {
     transform: none !important;
     transition: none !important;
   }
 
-  .gdg-lanyard-sheen {
+  .gdg-lanyard-sheen,
+  .gdg-spotlight-layer {
     opacity: 0 !important;
+    display: none !important;
   }
 }

@@ -48,7 +48,8 @@ export const siteConfig = {
   disclaimer:
     "GDG on Campus RV College of Engineering is an independent student developer community chapter. It is not an official Google product, and views or projects shared here do not represent Google LLC.",
   credits: {
-    fonts: "Plus Jakarta Sans & JetBrains Mono via Google Fonts",
+    fonts:
+      "Bricolage Grotesque, Plus Jakarta Sans & JetBrains Mono via Google Fonts",
     icons: "Lucide Icons (ISC License)",
   },
   navLinks: [
